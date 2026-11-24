@@ -2,27 +2,33 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta name="theme-color" content="#4f9f38">
     <title>ランドマーククイズ | しばコレ</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="game.css">
     <link rel="stylesheet" href="app-ui.css">
+    <link rel="stylesheet" href="game.css">
 </head>
 <body class="shibakore-page">
     <header class="page-header">
         <a class="back-button" href="index.html" aria-label="ホームへ戻る">‹</a>
-        <p>しばコレ</p>
+        <p class="app-name">しばコレ</p>
         <h1>ランドマーククイズ</h1>
+        <p>現地を訪れて新発田クイズに挑戦</p>
     </header>
+
     <main class="game-page">
-      <div id="totalScore">現在の得点：0点</div>
-      <div id="map"></div>
-      <div id="coords"></div>
-      <div id="result">現在地を取得中...</div>
-      <p><a class="achievement-link" href="achievements.html">🏆 実績・称号を見る</a></p>
-      <p><a class="achievement-link" href="stamp-rally.html">🔖 スタンプラリーを見る</a></p>
-      <button id="resetButton" onclick="resetGame()">得点・回答履歴をリセット</button>
+        <div id="totalScore">現在の得点：0点</div>
+        <div id="map" aria-label="ランドマーククイズマップ"></div>
+        <div id="coords" aria-live="polite">現在地を取得中...</div>
+        <div id="result" aria-live="polite">現在地を取得中...</div>
+        <div class="game-links">
+            <a class="achievement-link" href="achievements.html">🏆 実績・称号を見る</a>
+            <a class="achievement-link" href="stamp-rally.html">🔖 スタンプラリーを見る</a>
+        </div>
+        <button id="resetButton" type="button" onclick="resetGame()">得点・回答履歴をリセット</button>
     </main>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="collection-data.js"></script>
     <script src="collection-tracker.js"></script>

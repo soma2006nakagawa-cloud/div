@@ -10,6 +10,7 @@ const landmarkPoints = {
     "新発田市役所": 100,
     "王紋酒造": 100,
     "五十公野公園": 480,
+    "五十公野森林館": 100,
     "カルチャーセンター": 100,
     "新発田駅": 100,
     "あやめの湯": 100,
@@ -19,34 +20,43 @@ const landmarkPoints = {
     "旧新発田市役所": 100,
     "新潟職能短大": 100,
     "菊水": 100,
+    "ボン・タケダ": 100,
 
     // 激レア
     "藤倉メンチカツや": 110,
-    "ボン・タケダ": 110,
     "いっぷく": 110,
     "文化洋食ino": 110,
     "やすけカレー": 110,
-    "堀部安兵衛 生誕の碑": 110,
-    "大倉喜八郎 生誕の地碑": 110
+    "お食事処 蒲城": 110,
+    "コーヒーマリーナ 煉瓦屋": 110,
+    "パーラーやお屋":110
 };
 
 // ランドマークごとのクイズ(17か所×3問)
 const quizData = {
+    "テスト": [
+        { q: "テスト用/1問1200点/回答：〇", a: true,
+          explanation:"問題解説" },
+        { q: "テスト用/1問1200点/回答：×", a: false,
+          explanation:"問題解説" },
+        { q: "テスト用/1問1200点/回答：〇", a: true,
+          explanation:"問題解説" }
+    ],
     "新発田城跡": [
         { q: "新発田城は花の名前にちなんで別名「あやめ城」と呼ばれる", a: true,
-          explanation:"かつて城周辺に湿地が多く自生したあやめが多かったことに由来しています" },
+          explanation:"かつて新発田城周辺に湿地が多く、自生したあやめが多かったことに由来しています" },
         { q: "新発田城の屋根には二匹のシャチホコが乗っている", a: false,
           explanation:"三階櫓の屋根の形はT字型になっており、全国でも珍しい3匹のシャチホコが乗っています" },
         { q: "新発田城は国の重要文化財に指定されている", a: true,
-          explanation:"「表門」と「旧二の丸偶櫓」が重要文化財に指定されています" }
+          explanation:"「表門」と「旧二の丸隅櫓」が重要文化財に指定されています" }
     ],
     "清水園": [
         { q: "清水園の中央にある大きな池は上から見ると「水」という文字をかたどっている", a: true,
-          explanation:"草書体の「水」の文字を模した複雑な池泉が特徴です" },
+          explanation:"草書体の「水」の文字を模した複雑な池泉(ちせん)が特徴です" },
         { q: "清水園は江戸時代初期に作られた庭園である", a: false,
           explanation:"現在の清水園は、江戸時代中期に整備されたとされています" },
         { q: "清水園は国の名勝に指定されている", a: true,
-          explanation:"正式名称は「旧新発田藩下屋敷清水谷御殿庭園及び五十公野御茶屋庭園」です" }
+          explanation:"正式名称は「旧新発田藩下屋敷清水谷御殿庭園及び五十公野(いじみの)御茶屋庭園」です" }
     ],
     "蔵春閣": [
         { q: "蔵春閣はもともと新発田市に建てられた建物である。", a: false,
@@ -66,14 +76,14 @@ const quizData = {
     ],
     "諏訪神社": [
         { q: "五穀豊穣・無病息災・学業成就などの御利益があると言われている", a: true,
-          explanation:"主祭神は「建御名方命」、武勇や開運・農業・勝負の神と言われています" },
+          explanation:"主祭神は「建御名方命(たけみなかたのみこと)」、武勇や開運・農業・勝負の神と言われています" },
         { q: "今の社殿は建立当時のまま、再建はされていない", a: false,
           explanation:"平成13年11月5日の不審火によって消失、その後再建が行われました" },
         { q: "諏訪神社は「おすわさま」という愛称で親しまれている", a: true,
           explanation:"厄払いや車のお祓い、年間を通じた様々な催事で地域の人に深く愛されています" }
     ],
     "新発田市役所": [
-        { q: "市役所の本庁舎は10階建てである", a: false,
+        { q: "新発田市役所の本庁舎は10階建てである", a: false,
           explanation:"地上7階建てです" },
         { q: "新発田市役所の本庁舎の愛称は「ヨリネスしばた」である", a: true,
           explanation:"「ヨリ」とは市民が立ち寄る、市民と行政の糸をより合わせた太い綱の意味、「ネス」は新発田の方言です" },
@@ -95,6 +105,14 @@ const quizData = {
           explanation:"面積1.8Haの敷地に、約300品種60万本のあやめが咲き競います" },
         { q: "6月中旬から下旬にかけての「しばたあやめまつり」では、ライトアップや露店を楽しむことができる", a: true,
           explanation:"あやめ園には蛍が生息しており、運が良ければ出会えるかもしれません" }
+    ],
+    "五十公野森林館": [
+        { q: "食べ物だけでなく、おもちゃや虫かご、虫取り網などの販売もしている", a: true,
+          explanation:"公園利用のお子様連れの休憩にもピッタリなログハウスとなっています" },
+        { q: "定期的に音楽演奏会や健康に関する研修会が開催される", a: true,
+          explanation:"オーナー夫婦の穏やかな人柄と、ゆったりとした雰囲気に一年を通して多くのファンが足を運びます" },
+        { q: "ログハウスのウッドデッキに設置されたテーブルでは、飲食が禁止されている", a: false,
+          explanation:"開放的な雰囲気で食事を楽しめます。升潟を一望することもでき、12月には白鳥の姿を間近で見ることができます" }
     ],
     "カルチャーセンター": [
         { q: "アリーナだけでなく、剣道場や柔道場、相撲場なども利用できる", a: true,
@@ -141,7 +159,7 @@ const quizData = {
           explanation:"定期的に春季・冬季の通常展や企画展も開催されています" },
         { q: "資料の貸し出しは行っていない", a: false,
           explanation:"利用者カードを作成することで、一般図書等の資料を借りることができます" },
-        { q: "未来へ向けた新発田市の歴史の継承を行っている", a: true,
+        { q: "新発田市の歴史資料を収集・保存し、展示や学習を通して次世代に伝えている", a: true,
           explanation:"新発田市の歴史や郷土について学び、歴史でコミュニティのつながりを創出します" }
     ],
     "旧新発田市役所": [
@@ -153,10 +171,10 @@ const quizData = {
           explanation:"旧庁舎跡地は現在、広場などとして整備されています" }
     ],
     "新潟職能短大":[
-        { q: "桜の木の数は25本以上である", a: true,
+        { q: "短大敷地内の桜の木の数は25本以上である", a: true,
           explanation:"全部で35本あります" },
-        { q: "学外の人は学食が食べられない", a: false,
-          explanation:"学外の方も食券を購入して学食を食べることができます" },
+        { q: "学外の人は学食メニューを食べることができない", a: false,
+          explanation:"学外の方も食券を購入して学食メニューを食べることができます" },
         { q: "このアプリを作ったのは電子情報技術科の学生である", a: true,
           explanation:"卒業研究でウェブアプリケーションの開発をしました" }
     ],
@@ -168,15 +186,15 @@ const quizData = {
         { q: "麴や酒粕を利用したスイーツやオリジナルドリンクが楽しめるカフェがある", a: true,
           explanation:"店内からは枯山水の日本庭園を眺めることができます" }
     ],
-    //激レアも以下にクイズを作成
-    "テスト": [
-        { q: "テスト用/1問1200点/回答：〇", a: true,
-          explanation:"問題解説" },
-        { q: "テスト用/1問1200点/回答：×", a: false,
-          explanation:"問題解説" },
-        { q: "テスト用/1問1200点/回答：〇", a: true,
-          explanation:"問題解説" }
+     "ボン・タケダ": [
+        { q: "名物のクレープは、中にクロワッサン生地が入っている", a: true,
+          explanation:"クレープのボリュームと食感が人気です" },
+        { q: "創業10年の新しいベーカリーである", a: false,
+          explanation:"創業60年以上の老舗ベーカリーです" },
+        { q: "米粉を使ったパンが販売されています", a: true,
+          explanation:"小麦アレルギーでも安心して新潟の米粉パンを楽しむことができます" }
     ],
+    //激レアも以下にクイズを作成
     "藤倉メンチカツや": [
         { q: "メンチカツ専門店である", a: false,
           explanation:"メンチカツやとんかつ、モツ煮を楽しむことができます" },
@@ -185,20 +203,12 @@ const quizData = {
         { q: "越後モチ豚のトンカツは揚げたてを食べることができる", a: true,
           explanation:"注文をもらってから作られているため、揚げたてを持って帰ることができます" }
     ],
-    "ボン・タケダ": [
-        { q: "名物のクレープは、中にクロワッサン生地が入っている", a: true,
-          explanation:"クレープのボリュームと食感が人気です" },
-        { q: "創業10年の新しいベーカリーであるい", a: false,
-          explanation:"創業60年以上の老舗ベーカリーです" },
-        { q: "米粉を使ったパンが販売されています", a: true,
-          explanation:"小麦アレルギーでも安心して新潟の米粉パンを楽しむことができます" }
-    ],
     "いっぷく": [
         { q: "きんつばや手作りコロッケの他にもメニューがある", a: true,
           explanation:"メンチカツ、グラタンコロッケ、手羽先などを楽しむことができる" },
-        { q: "看板商品である「手作りコロッケ」は牛肉が使われている", a: true,
+        { q: "看板商品である「手作りコロッケ」は牛肉が使われている", a: false,
           explanation:"いっぷくのコロッケはごろごろとしたジャガイモの食感とうまみが特徴で、豚肉が使われています" },
-        { q: "きんつばのあんこは小豆を炊くところから手作りしている", a: false,
+        { q: "きんつばのあんこは小豆を炊くところから手作りしている", a: true,
           explanation:"あんこ好きにはたまらない逸品です" }
     ],
     "文化洋食ino": [
@@ -217,45 +227,47 @@ const quizData = {
         { q: "店内はカウンター席、テーブル席、座敷席がある", a: true,
           explanation:"お店に入ったら注文を済ませてから空いている座席に座ります" }
     ],
-    "堀部安兵衛 生誕の碑": [
-        { q: "堀部安兵衛は高田馬場の決闘で名をあげたことで知られている", a: true,
-          explanation:"高田馬場の決闘で助太刀し、多く敵を討ったことから名が広まったとされています" },
-        { q: "堀部安兵衛の菩提寺は新発田市の宝光寺である", a: false,
-          explanation:"堀部安兵衛の菩提寺は長徳寺、宝光寺は柴田藩主・溝口家の菩提寺です" },
-        { q: "新発田城には堀部安兵衛の名前にちなんだ「安兵衛茶屋」がある", a: true,
-          explanation:"新発田城の真向かいにあり、観光案内や休憩所として利用されている" }
-    ],
-    "大倉喜八郎 生誕の地碑": [
-        { q: "国内の発展に努め、海外へ行ったことはなかった", a: false,
-          explanation:"欧米を視察し、海外との貿易にも積極的に取り組みました" },
-        { q: "大倉喜八郎は大倉財閥の創設者である", a: true,
-          explanation:"建設・製鉄・科学・繊維・食品など幅広い事業を展開し、大倉財閥を築きました" },
-        { q: "現在の一万円札になっている渋沢栄一とも一緒に事業を行った", a: true,
-          explanation:"二人は親しい盟友で、東京商法会議所・帝国ホテル・東京電灯・札幌麦酒など様々な事業で協力しあっていた" }
-    ],
-    "レストラン蒲城": [
+    "お食事処 蒲城": [
         { q: "カルチャーセンターの２階にあるお食事処である", a: true,
           explanation:"定食や丼もの、麺類、コーヒーの他にケーキセットなどのデザートも豊富となっています" },
         { q: "待ち合わせや小会議に利用できる", a: true,
           explanation:"スポーツ後にゆったりとした時間を過ごすこともできます" },
         { q: "テイクアウトはできない", a: false,
           explanation:"お持ち帰り用メニューが用意されていますが、事前予約が必要なので公式HPをご確認ください" }
+    ],
+    "コーヒーマリーナ 煉瓦屋": [
+        { q: "店内には船をイメージしたインテリアがある", a: true,
+          explanation:"マリーナという店名に合わせて舵輪などが飾られていたり、実際に船で使われていた照明を使ったりしています" },
+        { q: "前オーナーから累算して創業50年近くになっている", a: true,
+          explanation:"前オーナーが約10年営業し、現在のオーナーが引き継いでから40年近く営業されています" },
+        { q: "店内は煉瓦の壁や赤い椅子など、懐かしさを感じさせる暖色が基調になっている", a: true,
+          explanation:"店内の内装から提供されるメニューまで「昔ながらの喫茶店」を楽しむことができます。" }
+    ],
+    "パーラーやお屋":[
+        { q: "メニュー数が多く、迫力ある見た目のクレープなどを楽しむことができる", a: true,
+          explanation:"農産物直売所が運営しているため、新鮮でおいしい果物や野菜を楽しむことができます" },
+        { q: "店内に飲食スペースは無く、テイクアウトのみとなっている", a: false,
+          explanation:"店内にはカフェスペースがあるので、その場でスイーツやオリジナルグルメを楽しむことができます" },
+        { q: "旬の果物を使ったパフェやクレープが楽しめるフェアが開催される", a: true,
+          explanation:"これまでに桃や蓬莱柿、シャインマスカットのフェアが開催されています。フェアの詳細は公式instagramをご確認ください" }
     ]
 };
 
 // URLからランドマーク名を取得
-
 const params = new URLSearchParams(window.location.search);
 const spotName = params.get("spot");
 
 // localStorageから回答済み地点を取得
-let answeredSpots =
-    JSON.parse(localStorage.getItem("answeredSpots")) || [];
+let answeredSpots = [];
+try {
+    const stored = JSON.parse(localStorage.getItem("answeredSpots"));
+    answeredSpots = Array.isArray(stored) ? stored : [];
+} catch (error) {
+    answeredSpots = [];
+}
 
 // この地点をすでに回答しているか確認
-
 if (answeredSpots.includes(spotName)) {
-
     document.querySelector(".quiz-container").style.display = "none";
     const scoreScreen = document.getElementById("scoreScreen");
     scoreScreen.classList.remove("hidden");
@@ -266,11 +278,10 @@ if (answeredSpots.includes(spotName)) {
 }
 
 // クイズ
-
 function startQuiz() {
 
     document.getElementById("title").textContent =
-        spotName + " クイズ";
+        spotName ? spotName + " クイズ" : "〇×クイズ";
 
     const quizzes = quizData[spotName];
 
@@ -278,6 +289,9 @@ function startQuiz() {
     if (!quizzes) {
         document.getElementById("quizBox").textContent =
             "この地点のクイズはありません。";
+        document.querySelector(".buttons").hidden = true;
+        document.getElementById("explanation").textContent =
+            "クイズマップから挑戦するスポットを選んでください。";
         return;
     }
 
@@ -286,12 +300,16 @@ function startQuiz() {
     // このクイズでの正解数
     let score = 0;
 
-    // 1問20点
+    // 1問1200点
     const POINT = 1200;
+    const answerButtons =
+        document.querySelectorAll(".buttons button");
+    let acceptingAnswer = true;
 
     // 問題表示
-
     function showQuiz() {
+        acceptingAnswer = true;
+        answerButtons.forEach(button=>button.disabled=false);
         document.getElementById("result").textContent = "";
         document.getElementById("explanation").textContent = "";
         document.getElementById("quizBox").textContent =
@@ -302,8 +320,13 @@ function startQuiz() {
     showQuiz();
 
     // 回答
-
     window.answer = function(userAnswer) {
+
+        if (!acceptingAnswer) {
+            return;
+        }
+        acceptingAnswer = false;
+        answerButtons.forEach(button=>button.disabled=true);
 
         const quiz = quizzes[index];
         const correct = quiz.a;
@@ -317,7 +340,6 @@ function startQuiz() {
             document.getElementById("result").textContent =
                 "不正解…";
         }
-
 
         document.getElementById("explanation").textContent =
             "解説： " + quiz.explanation;

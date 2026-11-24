@@ -31,8 +31,8 @@ const answeredSpots=readArray("answeredSpots");
 const quizzes=answeredSpots.length;
 const achievementTotal=13;
 
-const normalQuizSpots=["新発田城跡","清水園","蔵春閣","東公園のSL","諏訪神社","新発田市役所","王紋酒造","五十公野公園","カルチャーセンター","新発田駅","あやめの湯","イクネスしばた","市民文化会館","新発田歴史図書館","旧新発田市役所","新潟職能短大","菊水"];
-const rareQuizSpots=["藤倉メンチカツや","ボン・タケダ","いっぷく","文化洋食ino","やすけカレー","堀部安兵衛 生誕の碑","大倉喜八郎 生誕の地碑","レストラン蒲城"];
+const normalQuizSpots=["新発田城跡","清水園","蔵春閣","東公園のSL","諏訪神社","新発田市役所","王紋酒造","五十公野公園","五十公野森林館","カルチャーセンター","新発田駅","あやめの湯","イクネスしばた","市民文化会館","新発田歴史図書館","旧新発田市役所","新潟職能短大","菊水","ボン・タケダ"];
+const rareQuizSpots=["藤倉メンチカツや","いっぷく","文化洋食ino","やすけカレー","お食事処 蒲城","コーヒーマリーナ 煉瓦屋","パーラーやお屋"];
 const normalAnswered=normalQuizSpots.filter(name=>answeredSpots.includes(name)).length;
 const rareAnswered=rareQuizSpots.filter(name=>answeredSpots.includes(name)).length;
 const unlockedAchievements=[

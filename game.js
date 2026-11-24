@@ -53,7 +53,14 @@ const spots = [
         name: "五十公野公園",
         lat: 37.939869,
         lng: 139.356680,
-        radius: 80,
+        radius: 50,
+        image:"ijimino.png",
+    },
+    {
+        name: "五十公野森林館",
+        lat: 37.940226582923955,
+        lng: 139.35739739163068,
+        radius: 25,
         image:"ijimino.png",
     },
     {
@@ -118,7 +125,14 @@ const spots = [
         lng: 139.35429135822383,
         radius: 30,
         image:"kikusui.jpg"
-    }
+    },
+    {
+      name: "ボン・タケダ",
+      lat: 37.94039,
+      lng: 139.33600,
+      radius: 50,
+      image:"bontakeda.jpg"
+    },
 ];
 
 //激レアランドマーク
@@ -126,11 +140,13 @@ const spots2 =[
     {
         name: "テスト",
         //学校用 激レアスポット
-        lat: 37.958972,  
-        lng:139.339891,
-        radius: 50,
+        //lat: 37.958972,
+        //lng:139.339891,
+        lat:37.95693480157634,
+        lng:139.3360638811011,
+        radius: 80,
         unlockPoint:0,
-        //image:"castle.png"
+        image:null
     },
     {
       name: "藤倉メンチカツや",
@@ -141,72 +157,73 @@ const spots2 =[
       image:"menchi.jpg"
     },
     {
-      name: "ボン・タケダ",
-      lat: 37.94039, 
-      lng: 139.33600,
-      radius: 50,
-      unlockPoint:960,
-      image:"bontakeda.jpg"
-    }, 
-    {
       name: "いっぷく",
-      lat: 37.94437654050752, 
+      lat: 37.94437654050752,
       lng: 139.3407439626735,
       radius: 50,
-      unlockPoint:1440,
+      unlockPoint:960,
       image:"ippuku.jpg"
     },
     {
       name: "文化洋食ino",
-      lat: 37.96236411397717, 
+      lat: 37.96236411397717,
       lng: 139.33428189358867 ,
       radius: 50,
-      unlockPoint:1920,
+      unlockPoint:1440,
       image:"ino.jpg"
     },
     {
       name: "やすけカレー",
-      lat: 37.93774827263629, 
+      lat: 37.93774827263629,
       lng: 139.33615892651278 ,
       radius: 50,
-      unlockPoint:2400,
+      unlockPoint:1920,
       image:"yasuke.jpg"
     },
     {
-      name: "堀部安兵衛 生誕の碑",
-      lat: 37.95290795, 
-      lng: 139.327346,
+      name: "お食事処 蒲城",
+      lat: 37.95049684,
+      lng: 139.3394747,
       radius: 50,
-      unlockPoint:2880,
+      unlockPoint:2400,
       image:"kamajo.jpg"
     },
     {
-      name: "大倉喜八郎 生誕の地碑",
-      lat: 37.95010281, 
-      lng: 139.3218262,
+      name: "コーヒーマリーナ 煉瓦屋",
+      lat: 37.94901564395905,
+      lng: 139.3243217255289,
       radius: 50,
       unlockPoint:3360,
-      image:"castle.png"
+      image:"rengaya.png"
     },
     {
-      name: "レストラン蒲城",
-      lat: 37.95049684, 
-      lng: 139.3394747,
+      name: "パーラーやお屋",
+      lat: 37.9584998,
+      lng: 139.3425282,
       radius: 50,
       unlockPoint:3360,
-      image:"castle.png"
-    }
+      image:null
+    },
 ]
 // 現在地用アイコン
 const userIcon = L.icon({
-    iconUrl: "quiz-current-pin.png",
+    iconUrl: "current-pin.png",
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -40]
 });
 
-// ====== 地図初期化（中心を新富町に） ======
-const map = L.map('map').setView([37.9555, 139.3400], 15);
+//地図初期化(新発田駅中心)
+const map = L.map('map').setView(
+    [37.94410134702021, 139.3350867139979],17);
+
+// 最初の現在地取得時だけ地図を現在地へ移動する
+let firstLocation = true;
+
+// 現在地を保存
+let currentLat = null;
+let currentLng = null;
+
 
 // タイル
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -219,7 +236,10 @@ spots.forEach(spot => {
     const popupContent = `
         <div style="text-align:center;">
             <h3>${spot.name}</h3>
-            <img src="${spot.image}" width="200"><br>
+            <img
+                src="${spot.image}"
+                class="spot-image"
+                alt="${spot.name}の写真"><br>
         </div>
     `;
     L.marker([spot.lat, spot.lng]).addTo(map)
@@ -234,16 +254,22 @@ spots.forEach(spot => {
 });
 
 
+function readStoredArray(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
 // 激レアランドマークの解放・表示
 function updateRareSpots() {
 
     const totalScore =
         Number(localStorage.getItem("totalScore")) || 0;
 
-    const answeredSpots =
-        JSON.parse(
-            localStorage.getItem("answeredSpots")
-        ) || [];
+    const answeredSpots = readStoredArray("answeredSpots");
 
     spots2.forEach(spot => {
 
@@ -264,7 +290,7 @@ function updateRareSpots() {
             spot.lng
         ],{
             icon:L.icon({
-                iconUrl:'quiz-rare-pin.png',
+                iconUrl:'rare-pin.png',
                 iconSize:[40,40],
                 iconAnchor:[20,40],
                 popupAnchor:[0,-40]
@@ -289,10 +315,13 @@ function updateRareSpots() {
                 </div>
             `;
         } else {
+            const image = spot.image
+                ? `<img src="${spot.image}" class="spot-image" alt="${spot.name}の写真"><br>`
+                : "";
             popupContent = `
                 <div style="text-align:center;">
                     <h3>★ ${spot.name}</h3>
-                    <img src="${spot.image}" width="200"><br>
+                    ${image}
                     <p>激レアスポット解放！</p>
                 </div>
             `;
@@ -307,7 +336,6 @@ function updateRareSpots() {
 
 // ページ読み込み時に確認
 updateRareSpots();
-
 
 // ====== 距離計算 ======
 function getDistance(lat1, lng1, lat2, lng2) {
@@ -325,78 +353,192 @@ function getDistance(lat1, lng1, lat2, lng2) {
 }
 
 // ====== 現在地取得 ======
-let answeredSpots =
-    JSON.parse(localStorage.getItem("answeredSpots")) || [];
+let answeredSpots = readStoredArray("answeredSpots");
 
-navigator.geolocation.watchPosition(position => {
+// ランドマーク到達ポイント用
+let arrivalSpots = readStoredArray("arrivalSpots");
 
-    const userLat = position.coords.latitude;
-    const userLng = position.coords.longitude;
 
-//画面上に緯度経度表示(小数点以下6桁)
-document.getElementById("coords").innerHTML = `
-    緯度: ${userLat.toFixed(6)}<br>
-    経度: ${userLng.toFixed(6)}<br>
-`;
+// ====== 現在地取得 ======
+if (navigator.geolocation) {
+navigator.geolocation.watchPosition(
+    position => {
 
-    // 現在地マーカー更新
-    if (window.userMarker) {
-        map.removeLayer(window.userMarker);
-    }
-    window.userMarker = L.marker([userLat, userLng], {
-        icon: userIcon
-    }).addTo(map)
-        .bindPopup("現在地");
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
 
-    let found = false;
+        // 現在地を保存
+        currentLat = userLat;
+        currentLng = userLng;
 
-    //通常スポット
-    spots.forEach(spot => {
-        const distance = getDistance(userLat, userLng, spot.lat, spot.lng);
+        if (firstLocation) {
+            map.setView(
+                [userLat, userLng],
+                17
+            );
+            firstLocation = false;
+        }
 
-        // ランドマーク到着時の表示テキスト&クイズ画面へ移動
-        if (!answeredSpots.includes(spot.name) && distance <= spot.radius) {
-            found = true;
-            document.getElementById("result").innerHTML = `
-                <b>${spot.name}に到達！</b><br>
-                <a href="quiz.html?spot=${encodeURIComponent(spot.name)}">クイズへ</a>
+        const coordsElement =
+            document.getElementById("coords");
+
+        if (coordsElement) {
+            coordsElement.innerHTML = `
+                緯度: ${userLat.toFixed(6)}<br>
+                経度: ${userLng.toFixed(6)}
             `;
+
         }
-    });
-
-    //激レアスポット
-    spots2.forEach(spot => {
-    
-    const totalScore =
-    Number(localStorage.getItem("totalScore")) || 0;
-
-        // まだ必要得点に達していない場合は無視
-        if (totalScore < spot.unlockPoint) {
-            return;
+        if (window.userMarker) {
+            window.userMarker.setLatLng([userLat,userLng]);
+        } else {
+            window.userMarker = L.marker(
+                [userLat, userLng],
+                {
+                    icon: userIcon
+                }
+            )
+            .addTo(map)
+            .bindPopup("現在地");
         }
 
-        const distance =getDistance(userLat,userLng,spot.lat,spot.lng);
+        let found = false;
 
-        if (
-            !answeredSpots.includes(spot.name) &&
-            distance <= spot.radius
-        ) {
-            found = true;
-            document.getElementById("result").innerHTML = `
-                <b>★ ${spot.name}に到達！</b><br>
-                <a href="quiz.html?spot=${encodeURIComponent(spot.name)}">クイズへ</a>
-            `;
+        spots.forEach(spot => {
+            const distance =
+                getDistance(
+                    userLat,
+                    userLng,
+                    spot.lat,
+                    spot.lng
+                );
+
+            if (
+                !answeredSpots.includes(spot.name) &&
+                distance <= spot.radius
+            ) {
+                found = true;
+                document.getElementById(
+                    "result"
+                ).innerHTML = `
+                    <div class="quiz-notice">
+                        <div class="arrival">
+                            🎉 スポット到着！
+                        </div>
+                        <div class="spot-name">
+                            📍 ${spot.name}
+                        </div>
+                        <div class="message">
+                            この場所についての
+                            クイズに<br>
+                            挑戦してみよう！
+                            <br>
+                            <strong>
+                                正解するとポイントGET！
+                            </strong>
+                        </div>
+
+                        <a
+                            class="quiz-button"
+                            href="quiz.html?spot=${encodeURIComponent(spot.name)}"
+                        >
+                            🧩 クイズに挑戦する！
+                        </a>
+                    </div>
+                `;
+            }
+        });
+
+        spots2.forEach(spot => {
+            const totalScore =
+                Number(
+                    localStorage.getItem(
+                        "totalScore"
+                    )
+                ) || 0;
+
+            // 必要得点に達していない
+            if (
+                totalScore <
+                spot.unlockPoint
+            ) {
+                return;
+            }
+            const distance =
+                getDistance(
+                    userLat,
+                    userLng,
+                    spot.lat,
+                    spot.lng
+                );
+            if (
+                !answeredSpots.includes(
+                    spot.name
+                ) &&
+                distance <= spot.radius
+            ) {
+                found = true;
+                document.getElementById(
+                    "result"
+                ).innerHTML = `
+                    <div class="quiz-notice rare-notice">
+                        <div class="arrival">
+                            ✨ 激レアスポット発見！ ✨
+                        </div>
+                        <div class="spot-name">
+                            ⭐ ${spot.name}
+                        </div>
+                        <div class="message">
+                            激レアスポットの
+                            クイズが解放されました！
+                            <br>
+                            <strong>
+                                ボーナスポイントGETのチャンス！
+                            </strong>
+                        </div>
+                        <a
+                            class="quiz-button rare-button"
+                            href="quiz.html?spot=${encodeURIComponent(spot.name)}"
+                        >
+                            ⭐ 特別クイズに挑戦！
+                        </a>
+                    </div>
+                `;
+            }
+        });
+
+        if (!found) {
+            document.getElementById(
+                "result"
+            ).innerHTML =
+                "新発田市内を移動してください";
         }
-    });
+    },
 
-    if (!found) {
-        document.getElementById("result").innerHTML =
-            "新発田市内を移動してください";
+    error => {
+        console.error(
+            "位置情報エラー:",
+            error
+        );
+        const message = error.code === 1
+            ? "位置情報の利用が許可されていません。端末の設定を確認してください。"
+            : "現在地を取得できませんでした。電波の良い場所で再読み込みしてください。";
+        document.getElementById("coords").textContent = message;
+        document.getElementById("result").textContent = message;
+    },
+    {
+        enableHighAccuracy:true,
+        maximumAge:5000,
+        timeout:15000
     }
+);
+} else {
+    document.getElementById("coords").textContent =
+        "このブラウザでは位置情報を利用できません。";
+    document.getElementById("result").textContent =
+        "位置情報に対応した端末で開いてください。";
+}
 
-}, () => {
-    alert("位置情報が取得できません");
-}); 
 
 // 合計得点を表示
 
@@ -409,7 +551,6 @@ function updateTotalScore() {
         document.getElementById("totalScore");
 
     if (scoreElement) {
-
         scoreElement.textContent =
             `現在の得点：${totalScore}点`;
     }
@@ -419,11 +560,9 @@ function updateTotalScore() {
 }
 
 // ページ読み込み時に得点を表示
-
 updateTotalScore();
 
 // 開発用：得点・回答履歴をリセット
-
 function resetGame() {
 
     const result =
@@ -444,6 +583,11 @@ function resetGame() {
     // 回答済み地点を空にする
     localStorage.setItem(
         "answeredSpots",
+        JSON.stringify([])
+    );
+
+    localStorage.setItem(
+        "arrivalSpots",
         JSON.stringify([])
     );
 

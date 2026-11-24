@@ -1,10 +1,508 @@
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"Yu Gothic","Meiryo",sans-serif;background:#f5f5f5}
-header{position:relative;background:#25c709;color:white;text-align:center;padding:15px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
-header h1{font-size:24px}
-.back-button{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:white;text-decoration:none;font-size:38px;line-height:1}
-#info{background:white;padding:15px;font-size:18px;text-align:center;border-bottom:1px solid #ccc;min-height:70px}
-#map{width:100%;height:calc(100vh - 140px)}
-.leaflet-popup-content{text-align:center;font-size:16px}
-.popup-detail{display:block;margin-top:10px;padding:8px 11px;border-radius:10px;background:#edf7e9;color:#287a30;text-decoration:none;font-size:13px;font-weight:bold}
-@media screen and (max-width:768px){header h1{font-size:24px}#info{font-size:16px;padding:10px}}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+body {
+    font-family:"Yu Gothic","Meiryo",sans-serif;
+    background: #f5f5f5;
+    overflow: hidden;
+}
+header {
+    height: 58px;
+    background:
+        linear-gradient(
+            135deg,
+            #20c997,
+            #25c709
+        );
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        0 2px 6px
+        rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1000;
+}
+header h1 {
+    font-size: 22px;
+    font-weight: bold;
+}
+#categories {
+    width: 100%;
+    display: flex;
+    gap: 7px;
+    padding: 9px 10px;
+    background: white;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-bottom:
+        1px solid #ddd;
+    position: relative;
+    z-index: 1000;
+}
+/* スクロールバーを目立たなくする */
+#categories::-webkit-scrollbar {
+    height: 3px;
+}
+#categories::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+.category-btn {
+    flex-shrink: 0;
+    border: none;
+    background: #f1f1f1;
+    color: #555;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+        all 0.2s ease;
+}
+.category-btn:hover {
+    background: #ddd;
+}
+.category-btn:active {
+    transform: scale(0.96);
+}
+.category-btn.active {
+    background: #25c709;
+    color: white;
+    font-weight: bold;
+    box-shadow:
+        0 2px 5px
+        rgba(37, 199, 9, 0.3);
+}
+#info {
+    width: 100%;
+    background: white;
+    padding: 10px 15px;
+    text-align: center;
+    border-bottom:
+        1px solid #ddd;
+    min-height: 66px;
+    position: relative;
+    z-index: 900;
+}
+.destination-name {
+    font-size: 19px;
+    font-weight: bold;
+    color: #222;
+}
+.destination-category {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #eeeeee;
+    color: #666;
+    font-size: 12px;
+}
+.loading-message {
+    margin-top: 7px;
+    color: #777;
+    font-size: 13px;
+}
+.route-information {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    margin-top: 7px;
+    font-size: 16px;
+}
+.route-information strong {
+    color: #1976d2;
+}
+.route-message {
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+}
+.route-error {
+    color: #e74c3c;
+    font-weight: bold;
+    padding-top: 8px;
+}
+#map {
+    position: relative;
+    width: 100%;
+    height:calc(100vh - 190px);
+}
+.custom-marker {
+    background: transparent;
+    border: none;
+}
+.marker-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow:
+        0 3px 8px
+        rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    position: relative;
+    transition:
+        transform 0.2s ease;
+}
+.marker-circle:hover {
+    transform: scale(1.12);
+}
+.current-marker {
+    background: transparent;
+    border: none;
+}
+.current-arrow{
+    font-size: 30px;
+    line-height:30px;
+    width:30px;
+    height:30px;
+    text-align: center;
+}
+.current-location {
+    width: 22px;
+    height: 22px;
+    background: #2196f3;
+    border: 4px solid white;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 7px
+        rgba(33, 150,243, 0.25),
+        0 2px 7px
+        rgba(0,0,0,0.4);
+}
+.leaflet-popup-content {
+    margin: 14px;
+    min-width: 180px;
+    text-align: center;
+}
+.popup {
+    text-align: center;
+}
+.popup-icon {
+    font-size: 34px;
+    line-height: 1.2;
+}
+.popup-name {
+    margin-top: 5px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #222;
+}
+.popup-category {
+    margin-top: 4px;
+    color: #777;
+    font-size: 12px;
+}
+.popup-button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #25c709;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition:
+        background 0.2s ease;
+}
+.popup-button:hover {
+    background: #1eaa08;
+}
+.popup-button:active {
+    transform: scale(0.98);
+}
+#compassButton{
+    position:absolute;
+    right:75px;
+    bottom:25px;
+    width:50px;
+    height:50px;
+    border:none;
+    border-radius:50%;
+    background:white;
+    z-index:1000;
+    font-size:24px;
+    box-shadow:
+        0 3px 10px rgba(0,0,0,.3);
+}
+#locationButton {
+    position: absolute;
+    right: 15px;
+    bottom: 25px;
+    z-index: 1000;
+    width: 50px;
+    height: 50px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #2196f3;
+    font-size: 30px;
+    line-height: 50px;
+    text-align: center;
+    box-shadow:
+        0 3px 10px
+        rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition:
+        all 0.2s ease;
+}
+#locationButton:hover {
+    transform: scale(1.05);
+}
+#locationButton:active {
+    transform: scale(0.92);
+}
+#legend {
+    position: absolute;
+    left: 12px;
+    bottom: 20px;
+    z-index: 999;
+    background: rgba(255,255,255,0.95);
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow:
+        0 2px 8px
+        rgba(0, 0, 0, 0.25);
+    font-size: 12px;
+}
+.legend-title {
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #333;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+}
+.legend-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 5px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+.legend-icon.tourist {
+    background: #f39c12;
+}
+.legend-icon.temple {
+    background: #8e44ad;
+}
+.legend-icon.food {
+    background: #e74c3c;
+}
+.legend-icon.transport {
+    background: #3498db;
+}
+.legend-icon.public {
+    background: #27ae60;
+}
+.legend-icon.hot-spring {
+    background: #00a8cc;
+}
+.leaflet-control-zoom {
+    margin-top: 10px !important;
+}
+.leaflet-control-zoom a {
+    color: #333 !important;
+}
+
+@media screen and (max-width: 768px) {
+    header {
+        height: 54px;
+    }
+    header h1 {
+        font-size: 20px;
+    }
+    #categories {
+        padding: 8px;
+        gap: 6px;
+    }
+    .category-btn {
+        font-size: 13px;
+        padding: 7px 11px;
+    }
+    #info {
+        min-height: 65px;
+        padding: 9px 10px;
+    }
+    .destination-name {
+        font-size: 17px;
+    }
+    .route-information {
+        gap: 25px;
+        font-size: 15px;
+    }
+    #map {
+        height:
+            calc(
+                100vh - 184px
+            );
+    }
+    #locationButton {
+        right: 12px;
+        bottom: 75px;
+        width: 48px;
+        height: 48px;
+        line-height: 48px;
+    }
+    #legend {
+        left: 10px;
+        bottom: 75px;
+        padding: 8px;
+        font-size: 11px;
+    }
+    .legend-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 12px;
+    }
+}
+@media screen and (max-width: 400px) {
+    header h1 {
+        font-size: 18px;
+    }
+    .category-btn {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+    .route-information {
+        gap: 18px;
+    }
+    #legend {
+        transform: scale(0.9);
+        transform-origin:
+            bottom left;
+    }
+}
+
+/* しばコレ共通UIへの組み込み */
+body.shibakore-page {
+    overflow: hidden;
+}
+
+.shibakore-page .page-header {
+    display: block;
+}
+
+.shibakore-page main.map-page {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(100vh - 126px - 72px - env(safe-area-inset-bottom));
+    min-height: 0;
+    padding: 12px 14px 14px;
+}
+
+.shibakore-page .map-page #categories {
+    flex: 0 0 auto;
+    border: 1px solid var(--sk-line);
+    border-radius: 16px;
+    box-shadow: var(--sk-shadow);
+}
+
+.shibakore-page .map-page #info {
+    flex: 0 0 auto;
+    min-height: 64px;
+    margin: 0;
+}
+
+.route-information {
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
+.map-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 260px;
+}
+
+.shibakore-page .map-page #map {
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    border: 1px solid var(--sk-line);
+    border-radius: 19px;
+    overflow: hidden;
+    box-shadow: var(--sk-shadow);
+}
+
+.map-stage #locationButton,
+.map-stage #compassButton {
+    position: absolute;
+    bottom: 18px;
+    width: 50px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.map-stage #locationButton {
+    right: 15px;
+}
+
+.map-stage #compassButton {
+    right: 75px;
+    cursor: pointer;
+}
+
+#compassButton[aria-pressed="true"] {
+    background: #eaf6e6;
+    box-shadow: 0 0 0 3px rgba(79,159,56,.2), 0 3px 10px rgba(0,0,0,.25);
+}
+
+.popup-detail {
+    display: block;
+    margin-top: 8px;
+    color: #347b26;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 768px) {
+    .shibakore-page main.map-page {
+        height: calc(100vh - 126px - 72px - env(safe-area-inset-bottom));
+    }
+
+    .map-stage #locationButton,
+    .map-stage #compassButton {
+        bottom: 14px;
+    }
+
+    .category-btn {
+        min-height: 38px;
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-height: 680px) {
+    .shibakore-page .page-header {
+        min-height: 108px;
+        padding-top: calc(20px + env(safe-area-inset-top));
+        padding-bottom: 14px;
+    }
+
+    .shibakore-page main.map-page {
+        height: calc(100vh - 108px - 72px - env(safe-area-inset-bottom));
+        padding-top: 8px;
+    }
+}

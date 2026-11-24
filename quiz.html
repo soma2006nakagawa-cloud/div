@@ -2,34 +2,39 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>クイズ | しばコレ</title>
-    <link rel="stylesheet" href="quiz.css">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta name="theme-color" content="#4f9f38">
+    <title>○×クイズ | しばコレ</title>
     <link rel="stylesheet" href="app-ui.css">
+    <link rel="stylesheet" href="quiz.css">
 </head>
 <body class="shibakore-page">
     <header class="page-header">
-      <a class="back-button" href="game.html" aria-label="クイズマップへ戻る">‹</a>
-      <p>しばコレ</p>
-      <h1>スポットクイズ</h1>
+        <a class="back-button" href="game.html" aria-label="クイズマップへ戻る">‹</a>
+        <p class="app-name">しばコレ</p>
+        <h1>○×クイズ</h1>
+        <p>正しいと思った答えを選ぼう</p>
     </header>
+
     <main class="quiz-page">
-    <div class="quiz-container">
-        <h2 id="title">〇×クイズ</h2>
-        <div id="quizBox"></div>
-        <div class="buttons">
-            <button class="btn-true" onclick="answer(true)">〇</button>
-            <button class="btn-false" onclick="answer(false)">×</button>
+        <div class="quiz-container">
+            <h2 id="title">〇×クイズ</h2>
+            <div id="quizBox"></div>
+            <div class="buttons">
+                <button class="btn-true" type="button" onclick="answer(true)" aria-label="まる、正しい">〇</button>
+                <button class="btn-false" type="button" onclick="answer(false)" aria-label="ばつ、間違い">×</button>
+            </div>
+            <p id="result" aria-live="polite"></p>
+            <p id="explanation"></p>
         </div>
-        <p id="result"></p>
-        <p id="explanation"></p>
-    </div>
-    <div id="scoreScreen" class="hidden">
-        <h2>結果発表</h2>
-        <p id="scoreText"></p>
-        <a href="game.html">← クイズマップに戻る</a>
-    </div>
+
+        <div id="scoreScreen" class="hidden" aria-live="polite">
+            <h2>結果発表</h2>
+            <p id="scoreText"></p>
+            <a href="game.html">クイズマップに戻る</a>
+        </div>
     </main>
+
     <script src="quiz.js"></script>
     <script src="app-ui.js"></script>
 </body>

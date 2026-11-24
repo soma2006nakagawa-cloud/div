@@ -1,91 +1,873 @@
-const map=L.map("map").setView([37.955482,139.338409],15);
+const rotationSupported =
+    typeof L.Map.prototype.setBearing === "function";
 
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    attribution:"© OpenStreetMap contributors"
-}).addTo(map);
+const map = L.map("map",{
+    maxZoom:19,
+    minZoom:5,
+    rotate:rotationSupported,
+    touchRotate:rotationSupported,
+    bearing:0
+}).setView([37.9478,139.3350],15);
 
-const goals=[
-    {name:"ウオロク",lat:37.956193588377594,lng:139.3357125780292},
-    {name:"新発田城跡",lat:37.954824724542696,lng:139.326001834219947},
-    {name:"清水園",lat:37.943791,lng:139.328785},
-    {name:"蔵春閣",lat:37.94389807273562,lng:139.3317142467578},
-    {name:"東公園のSL",lat:37.94367248807764,lng:139.3323475293261},
-    {name:"諏訪神社",lat:37.944214,lng:139.332004},
-    {name:"新発田市役所",lat:37.947839,lng:139.327160},
-    {name:"王紋酒造",lat:37.94436989072327,lng:139.33066511399528},
-    {name:"五十公野公園",lat:37.939869,lng:139.356680},
-    {name:"カルチャーセンター",lat:37.950246,lng:139.338618},
-    {name:"新発田駅",lat:37.94413,lng:139.33510},
-    {name:"あやめの湯",lat:37.953545,lng:139.3549475},
-    {name:"イクネスしばた",lat:37.944357,lng:139.333388},
-    {name:"市民文化会館",lat:37.951722,lng:139.326564},
-    {name:"新発田歴史図書館",lat:37.951279909157336,lng:139.32774756292181},
-    {name:"旧新発田市役所",lat:37.950883,lng:139.327898},
-    {name:"新潟職能短大",lat:37.956067,lng:139.337938},
-    {name:"菊水",lat:37.960376479226,lng:139.35429135822383}
-    ,{name:"パーラーやお家",lat:37.958090796262155,lng:139.34239931165678}
-    ,{name:"ボン・タケダ",lat:37.94039,lng:139.33600}
-    ,{name:"文化洋食ino",lat:37.96236411397717,lng:139.33428189358867}
-    ,{name:"やすけカレー",lat:37.93774827263629,lng:139.33615892651278}
-    ,{name:"レストラン蒲城",lat:37.9504968436357,lng:139.339474708348}
-    ,{name:"蕗谷虹児記念館",lat:37.951780,lng:139.327276}
-    ,{name:"コーヒーマリーナ煉瓦屋",lat:37.9490054,lng:139.3244045}
-];
-
-let currentMarker=null;
-let routeLine=null;
-
-function matchingCollectionSpot(goal){
-    return (window.COLLECTION_SPOTS||[]).find(spot=>
-        spot.name===goal.name||
-        window.CollectionTracker.distanceMeters(spot.lat,spot.lng,goal.lat,goal.lng)<50
-    );
+if (map.touchRotate && typeof map.touchRotate.enable === "function") {
+    map.touchRotate.enable();
 }
 
-goals.forEach(goal=>{
-    const marker=L.marker([goal.lat,goal.lng]).addTo(map);
-    const collectionSpot=matchingCollectionSpot(goal);
-    const detailLink=collectionSpot
-        ?`<a class="popup-detail" href="spot-detail.html?id=${encodeURIComponent(collectionSpot.id)}">スポット詳細を見る</a>`
-        :"";
-    marker.bindPopup(`<b>${goal.name}</b>${detailLink}`);
-    marker.on("click",()=>startNavigation(goal));
+map.on("zoomend moveend rotate",() => {
+    map.invalidateSize();
 });
 
-function startNavigation(goal){
+requestAnimationFrame(()=>map.invalidateSize());
+
+//初期位置を現在地に
+if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
-        position=>showRoute(position.coords.latitude,position.coords.longitude,goal),
-        ()=>alert("現在地を取得できませんでした。"),
-        {enableHighAccuracy:true}
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            currentPosition = {lat,lng};
+            map.setView([lat, lng], 18);
+            updateCurrentMarker(lat,lng,position.coords.accuracy);
+        },
+        function() {
+            document.getElementById("info").textContent =
+                "地図上のピンをタップしてください。現在地は右下の◎から取得できます。";
+        },
+        {enableHighAccuracy:true,maximumAge:5000,timeout:10000}
     );
 }
 
-async function showRoute(myLat,myLng,goal){
-    if(currentMarker){map.removeLayer(currentMarker)}
-    if(routeLine){map.removeLayer(routeLine)}
-    currentMarker=L.marker([myLat,myLng]).addTo(map).bindPopup("現在地");
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "© OpenStreetMap contributors",
+        maxZoom:19
+    }
+).addTo(map);
 
-    const url=`https://router.project-osrm.org/route/v1/walking/${myLng},${myLat};${goal.lng},${goal.lat}?overview=full&geometries=geojson`;
+const goals = [
+    //カテゴリー：観光、グルメ、交通、公共施設
+    {
+        name: "新発田城跡",
+        lat: 37.954824724543,
+        lng: 139.326001834219,
+        category: "観光",
+        icon: "🏯"
+    },
+    {
+        name: "清水園",
+        lat: 37.943791,
+        lng: 139.328785,
+        category: "観光",
+        icon: "🏯"
+    },
+    {
+        name: "蔵春閣",
+        lat: 37.9438980727356,
+        lng: 139.331714246757,
+        category: "観光",
+        icon: "🏯"
+    },
+    {
+        name: "東公園のSL",
+        lat: 37.9436724880776,
+        lng: 139.332347529326,
+        category: "観光",
+        icon: "🚂"
+    },
+    {
+        name: "諏訪神社",
+        lat: 37.944214,
+        lng: 139.332004,
+        category: "観光",
+        icon: "⛩️"
+    },
+    {
+        name: "新発田市役所",
+        lat: 37.947839,
+        lng: 139.327160,
+        category: "公共施設",
+        icon: "🏢"
+    },
+    {
+        name: "王紋酒造",
+        lat: 37.94436989072327,
+        lng: 139.33066511399528,
+        category: "観光",
+        icon: "🍶"
+    },
+    {
+        name: "五十公野公園",
+        lat: 37.939869,
+        lng: 139.356680,
+        category: "観光",
+        icon: "🌳"
+    },
+    {
+        name: "五十公野森林館",
+        lat: 37.940226582923955,
+        lng: 139.35739739163068,
+        category: "グルメ",
+        icon: "🍴"
+    },
+    {
+        name: "カルチャーセンター",
+        lat: 37.950246,
+        lng: 139.338618,
+        category: "公共施設",
+        icon: "🏃"
+    },
+    {
+        name: "新発田駅",
+        lat: 37.94413,
+        lng: 139.33510,
+        category: "交通",
+        icon: "🚉"
+    },
+    {
+        name: "あやめの湯",
+        lat: 37.953545,
+        lng: 139.3549475,
+        category: "公共施設",
+        icon: "♨️"
+    },
+    {
+        name: "イクネスしばた",
+        lat: 37.944357,
+        lng: 139.333388,
+        category: "公共施設",
+        icon: "📚"
+    },
+    {
+        name: "市民文化会館",
+        lat: 37.951722,
+        lng: 139.326564,
+        category: "公共施設",
+        icon: "🏛️"
+    },
+    {
+        name: "新発田歴史図書館",
+        lat: 37.951279909157336,
+        lng: 139.32774756292181,
+        category: "公共施設",
+        icon: "📚"
+    },
+    {
+        name: "旧新発田市役所",
+        lat: 37.950883,
+        lng: 139.327898,
+        category: "公共施設",
+        icon: "🏛️"
+    },
+    {
+        name: "新潟職能短大",
+        lat: 37.956067,
+        lng: 139.337938,
+        category: "公共施設",
+        icon: "🏫"
+    },
+    {
+        name: "菊水",
+        lat: 37.960376479226,
+        lng: 139.35429135822383,
+        category: "グルメ",
+        icon: "🍶"
+    },
+    {
+        name: "ボン・タケダ",
+        lat: 37.94039,
+        lng: 139.336,
+        category: "グルメ",
+        icon: "🍞"
+    },
+    {
+        name: "藤倉メンチカツや",
+        lat: 37.93682,
+        lng: 139.34488,
+        category: "グルメ",
+        icon: "🍴"
+    },
+    {
+        name: "いっぷく",
+        lat: 37.9443765405075,
+        lng: 139.340743962673,
+        category: "グルメ",
+        icon: "🍴"
+    },
+    {
+        name: "文化洋食ino",
+        lat: 37.9623641139771,
+        lng: 139.334281893588,
+        category: "グルメ",
+        icon: "🍴"
+    },
+    {
+        name: "やすけカレー",
+        lat: 37.9377482726362,
+        lng: 139.336158926512,
+        category: "グルメ",
+        icon: "🍛"
+    },
+    {
+        name: "レストラン蒲城",
+        lat: 37.9504968436357,
+        lng: 139.339474708348,
+        category: "グルメ",
+        icon: "🍴"
+    },
+    {
+        name: "コーヒーマリーナ 煉瓦屋",
+        lat: 37.9491031178618,
+        lng: 139.324669426051,
+        category: "グルメ",
+        icon: "☕"
+    },
+    {
+        name: "パーラーやお屋",
+        lat: 37.958499803976,
+        lng: 139.342528211321,
+        category: "グルメ",
+        icon: "🍴"
+    }
+];
+const categoryColors = {
+    "観光": "#f39c12",
+    "グルメ": "#e74c3c",
+    "交通": "#3498db",
+    "公共施設": "#27ae60",
+};
 
-    try{
-        const response=await fetch(url);
-        const data=await response.json();
-        if(!data.routes||data.routes.length===0){alert("ルートが見つかりません");return}
+let currentMarker = null;
+let routeLine = null;
+let watchId = null;
+let selectedGoal = null;
+let currentPosition = null;
 
-        const route=data.routes[0];
-        const latlngs=route.geometry.coordinates.map(point=>[point[1],point[0]]);
-        routeLine=L.polyline(latlngs,{color:"blue",weight:6}).addTo(map);
-        map.fitBounds(routeLine.getBounds());
+let inCompassMode = false;
 
-        const distance=(route.distance/1000).toFixed(2);
-        const minutes=Math.round(route.duration/60);
-        document.getElementById("info").innerHTML=`
-            <b>${goal.name}</b><br>
-            距離：${distance} km<br>
-            徒歩での所要時間：約 ${minutes} 分
+const markers = [];
+
+// カスタムアイコンを作成
+function createIcon(goal) {
+    const color =
+        categoryColors[goal.category] || "#777";
+    return L.divIcon({
+        className: "custom-marker",
+        html: `
+            <div
+                class="marker-circle"
+                style="background-color: ${color};"
+            >
+                ${goal.icon}
+            </div>
+        `,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+        popupAnchor: [0, -24]
+    });
+}
+
+function matchingCollectionSpot(goal) {
+    if (!window.CollectionTracker) {
+        return null;
+    }
+    return (window.COLLECTION_SPOTS || []).find(spot =>
+        spot.name === goal.name ||
+        window.CollectionTracker.distanceMeters(
+            spot.lat,
+            spot.lng,
+            goal.lat,
+            goal.lng
+        ) < 60
+    );
+}
+
+goals.forEach(goal => {
+    const marker = L.marker(
+        [goal.lat, goal.lng],
+        {
+            icon: createIcon(goal)
+        }
+    );
+
+    const collectionSpot = matchingCollectionSpot(goal);
+    const detailLink = collectionSpot
+        ? `<a class="popup-detail" href="spot-detail.html?id=${encodeURIComponent(collectionSpot.id)}">スポット詳細を見る</a>`
+        : "";
+
+    marker.addTo(map);
+    marker.bindPopup(`
+        <div class="popup">
+            <div class="popup-icon">
+                ${goal.icon}
+            </div>
+            <div class="popup-name">
+                ${goal.name}
+            </div>
+            <div class="popup-category">
+                ${goal.category}
+            </div>
+            <button
+                class="popup-button"
+                onclick="selectGoal('${goal.name}')"
+            >
+                🚶 ここまで案内
+            </button>
+            ${detailLink}
+        </div>
+    `);
+    markers.push({
+        marker: marker,
+        goal: goal
+    });
+});
+
+// 目的地を選択
+function selectGoal(name) {
+    const goal = goals.find(
+        item => item.name === name
+    );
+    if (!goal) {
+        return;
+    }
+    selectedGoal = goal;
+    startNavigation(goal);
+}
+
+//ナビ開始
+function startNavigation(goal) {
+    selectedGoal = goal;
+    document
+        .getElementById("info")
+        .innerHTML = `
+            <div class="destination-name">
+                ${goal.icon}
+                ${goal.name}
+            </div>
+            <div class="destination-category">
+                ${goal.category}
+            </div>
+            <div class="loading-message">
+                📍 現在地を取得しています...
+            </div>
         `;
-    }catch(error){
+
+    // すでに位置情報取得中なら再利用
+    if (watchId !== null) {
+        if (currentPosition) {
+            showRoute(
+                currentPosition.lat,
+                currentPosition.lng,
+                goal
+            );
+        }
+        return;
+    }
+
+    // 位置情報が使えるか確認
+    if (!navigator.geolocation) {
+        alert(
+            "このブラウザでは位置情報を利用できません。"
+        );
+        return;
+    }
+
+    // 現在地を監視
+    watchId = navigator.geolocation.watchPosition(
+        function(position) {
+            const myLat =
+                position.coords.latitude;
+            const myLng =
+                position.coords.longitude;
+            const accuracy =
+                position.coords.accuracy;
+            currentPosition = {
+                lat: myLat,
+                lng: myLng
+            };
+            updateCurrentMarker(
+                myLat,
+                myLng,
+                accuracy
+            );
+            if(inCompassMode){
+                    map.setView(
+                            [myLat,myLng],
+                            map.getZoom(),
+                            {
+                                animate:false
+                            }
+                    );
+                    /*
+                    const point =
+                            map.project(
+                                    [myLat,myLng]
+                            );
+                    //現在地アイコンのy軸上の位置
+                    point.y +=
+                            window.innerHeight*0.4;
+                    const offsetLatLng =
+                            map.unproject(point);
+                    //アニメーションなしに現在地アイコンを中心に表示させる
+                    map.panTo(
+                            offsetLatLng,
+                            {
+                                    animate:false
+                            }
+                    );
+                    */
+            }
+            if (selectedGoal) {
+                showRoute(
+                    myLat,
+                    myLng,
+                    selectedGoal
+                );
+            }
+        },
+
+        function(error) {
+            console.error(
+                "位置情報エラー:",
+                error
+            );
+
+            if (error.code === 1) {
+                alert(
+                    "位置情報の利用が許可されていません。"
+                );
+            }
+            else if (error.code === 2) {
+                alert(
+                    "現在地を取得できませんでした。"
+                );
+            }
+            else if (error.code === 3) {
+                alert(
+                    "現在地の取得がタイムアウトしました。"
+                );
+            }
+        },
+
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 10000
+        }
+    );
+}
+
+// 現在地マーカー
+function updateCurrentMarker(lat,lng,accuracy) {
+    const currentIcon = L.divIcon({
+        className: "current-marker",
+        html: `
+            <div id="arrow"
+                    class="current-arrow">
+                ⬆️
+            </div>
+        `,
+        iconSize: [30,30],
+        iconAnchor: [16,16]
+    });
+
+    // 初回
+    if (!currentMarker) {
+        currentMarker = L.marker(
+            [lat, lng],
+            {
+                icon: currentIcon
+            }
+        ).addTo(map);
+        currentMarker.bindPopup("📍 現在地")
+        currentMarker.openPopup();
+    }
+
+    // 2回目以降
+    else {
+        currentMarker.setLatLng(
+            [lat, lng]
+        );
+    }
+}
+
+async function showRoute(
+    myLat,
+    myLng,
+    goal
+) {
+    const url =
+        `https://router.project-osrm.org/route/v1/walking/` +
+        `${myLng},${myLat};${goal.lng},${goal.lat}` +
+        `?overview=full&geometries=geojson`;
+
+    try {
+        const response =
+            await fetch(url);
+        if (!response.ok) {
+            throw new Error(`ルートAPIエラー: ${response.status}`);
+        }
+        const data =
+            await response.json();
+        // ルートが存在しない
+        if (
+            !data.routes ||
+            data.routes.length === 0
+        ) {
+            document
+                .getElementById("info")
+                .innerHTML = `
+                    <div class="destination-name">
+                        ${goal.icon}
+                        ${goal.name}
+                    </div>
+                    <div class="route-error">
+                        ⚠️ ルートが見つかりません
+                    </div>
+                `;
+            return;
+        }
+        const route =
+            data.routes[0];
+        // 古いルートを削除
+        if (routeLine) {
+            map.removeLayer(routeLine);
+        }
+        // GeoJSON → Leaflet形式
+        const latlngs =
+            route.geometry.coordinates.map(
+                point => [
+                    point[1],
+                    point[0]
+                ]
+            );
+        // 新しいルート
+        routeLine = L.polyline(
+            latlngs,
+            {
+                color: "#1976d2",
+                weight: 7,
+                opacity: 0.85,
+                lineCap: "round",
+                lineJoin: "round"
+            }
+        ).addTo(map);
+        // 距離
+        const distanceKm =
+            (
+                route.distance / 1000
+            ).toFixed(2);
+        // メートル
+        const distanceMeter =
+            route.distance;
+        // 徒歩時間 4km/h
+        const walkMinutes =
+            Math.max(
+                1,
+                Math.round(
+                    distanceMeter / 66.67
+                )
+            );
+        //自転車 15km/h
+        const bicycleMinutes =
+            Math.max(
+                1,
+                Math.round(distanceMeter/250)
+            );
+        //車 30km/h
+        const carMinutes =
+            Math.max(
+                1,
+                Math.round(distanceMeter/500)
+            );
+        // 情報表示
+        document
+        .getElementById("info")
+        .innerHTML = `
+            <div class="destination-name">
+                ${goal.icon}
+                ${goal.name}
+            </div>
+            <div class="destination-category">
+                ${goal.category}
+            </div>
+            <div class="route-information">
+                <div>🚶<strong> 約 ${walkMinutes} 分</strong></div>
+                <div>🚴<strong> 約 ${bicycleMinutes} 分</strong></div>
+                <div>🚙<strong>約 ${carMinutes} 分</strong></div>
+                <div>📏<strong>${distanceKm} km</strong></div>
+            </div>
+            <div class="route-message">🧭 青い線に沿って進んでください</div>
+        `;
+    }
+    catch (error) {
         console.error(error);
-        alert("ルート検索に失敗しました。");
+        document
+        .getElementById("info")
+        .innerHTML = `
+            <div class="route-error">
+                ⚠️ ルート検索に失敗しました
+            </div>
+        `;
+    }
+}
+const categoryButtons =
+    document.querySelectorAll(
+        ".category-btn"
+    );
+categoryButtons.forEach(button => {
+    button.addEventListener(
+        "click",
+        function() {
+            const category =
+                this.dataset.category;
+
+            // ボタンの見た目を変更
+            categoryButtons.forEach(
+                btn => {
+                    btn.classList.remove(
+                        "active"
+                    );
+                    btn.setAttribute("aria-pressed","false");
+                }
+            );
+
+            this.classList.add(
+                "active"
+            );
+            this.setAttribute("aria-pressed","true");
+
+            // マーカー表示切り替え
+            markers.forEach(item => {
+                const marker =
+                    item.marker;
+                const goal =
+                    item.goal;
+
+                if (
+                    category === "all" ||
+                    goal.category === category
+                ) {
+                    if (
+                        !map.hasLayer(marker)
+                    ) {
+                        marker.addTo(map);
+                    }
+                }
+                else {
+                    if (
+                        map.hasLayer(marker)
+                    ) {
+                        map.removeLayer(marker);
+                    }
+                }
+            });
+        }
+    );
+});
+
+document
+.getElementById("locationButton")
+.addEventListener(
+    "click",
+    function() {
+        // 現在地がすでに取得できている
+        if (currentPosition) {
+            map.setView([currentPosition.lat,currentPosition.lng],17);
+            return;
+        }
+        // GPSが使えない
+        if (!navigator.geolocation) {
+            alert(
+                "位置情報を利用できません。"
+            );
+            return;
+        }
+        // 現在地取得
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat =
+                    position.coords.latitude;
+                const lng =
+                    position.coords.longitude;
+                currentPosition = {lat: lat,lng: lng};
+                updateCurrentMarker(lat,lng,position.coords.accuracy);
+                map.setView([lat, lng],17);
+            },
+
+            function(error) {
+                console.error(error);
+                alert(
+                    "現在地を取得できませんでした。"
+                );
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    }
+);
+
+//コンパス開始処理
+const compassButton =
+    document.getElementById("compassButton");
+
+if (rotationSupported) {
+    compassButton.addEventListener("click",toggleCompass);
+} else {
+    compassButton.disabled = true;
+    compassButton.title = "この端末では地図回転を利用できません";
+}
+
+function toggleCompass(){
+    inCompassMode =
+        !inCompassMode;
+    compassButton.setAttribute(
+        "aria-pressed",
+        String(inCompassMode)
+    );
+    if(!inCompassMode){
+        map.dragging.enable();
+        map.setBearing(0);
+        firstHeading = true;
+        window.removeEventListener(
+            "deviceorientation",
+            handleOrientation,
+            true
+        );
+        window.removeEventListener(
+            "deviceorientationabsolute",
+            handleOrientation,
+            true
+        );
+        return;
+    }
+    if(
+        typeof DeviceOrientationEvent
+        !== "undefined"
+        &&
+        typeof DeviceOrientationEvent
+        .requestPermission
+        === "function"
+    ){
+        DeviceOrientationEvent
+        .requestPermission()
+        .then(result=>{
+            if(result==="granted"){
+                startCompass();
+            } else {
+                inCompassMode = false;
+                compassButton.setAttribute("aria-pressed","false");
+            }
+        })
+        .catch(()=>{
+            inCompassMode = false;
+            compassButton.setAttribute("aria-pressed","false");
+        });
+    }else{
+        startCompass();
+    }
+}
+
+//コンパス処理
+function startCompass(){
+
+    map.dragging.disable();
+    firstHeading = true;
+
+    if("ondeviceorientationabsolute"in window){
+        window.addEventListener(
+            "deviceorientationabsolute",
+            handleOrientation,
+            true
+        );
+    }else{
+        window.addEventListener(
+            "deviceorientation",
+            handleOrientation,
+            true
+        );
+    }
+}
+
+//地図回転
+let smoothHeading = 0;
+let firstHeading = true;
+
+function normalizeAngle(angle){
+    return(angle + 360) % 360;
+}
+
+function handleOrientation(event){
+    let heading = null;
+    if(event.webkitCompassHeading !== undefined)
+    {
+        heading =
+            event.webkitCompassHeading;
+    }
+    else if(event.alpha !== null)
+    {
+        heading =
+            (360 - event.alpha) % 360;
+    }
+    if(heading === null){
+        return;
+    }
+/*
+    document.getElementById("info").innerHTML =
+    `
+    heading : ${heading.toFixed(1)}
+    <br>
+    smooth:${smoothHeading.toFixed(1)}
+    <br>
+    bearing:${map.getBearing()}
+    <br>
+    α : ${event.alpha?.toFixed(1)}
+    <br>
+    absolute : ${event.absolute}
+    `;
+*/
+
+    if(firstHeading){
+        smoothHeading = heading;
+        firstHeading = false;
+    }
+    else
+    {
+        let delta = heading - smoothHeading;
+        if(delta > 180){
+            delta -= 360;
+        }
+        if(delta < -180){
+            delta += 360;
+        }
+        smoothHeading += delta * 0.15;
+        smoothHeading =
+            normalizeAngle(
+                smoothHeading
+            );
+    }
+    const diff =
+        Math.abs(
+            heading -
+            smoothHeading
+        );
+    if(diff < 1){
+        return;
+    }
+    if (rotationSupported) {
+        map.setBearing(
+            -smoothHeading
+        );
+    }
+    const arrow =
+        document.getElementById(
+            "arrow"
+        );
+    if(arrow){
+        arrow.style.transform =
+             `rotate(0deg)`;
     }
 }

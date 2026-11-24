@@ -2,23 +2,41 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>マップ | しばコレ</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta name="theme-color" content="#4f9f38">
+    <title>ナビ付き観光マップ | しばコレ</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="map.css">
     <link rel="stylesheet" href="app-ui.css">
+    <link rel="stylesheet" href="map.css">
 </head>
 <body class="shibakore-page">
     <header class="page-header">
         <a class="back-button" href="index.html" aria-label="ホームへ戻る">‹</a>
-        <p>しばコレ</p>
-        <h1>マップ</h1>
+        <p class="app-name">しばコレ</p>
+        <h1>ナビ付き観光マップ</h1>
+        <p>行きたい場所を選んでルートを確認</p>
     </header>
+
     <main class="map-page">
-      <div id="info">地図上のピンをクリックしてください。</div>
-      <div id="map"></div>
+        <div id="categories" aria-label="スポットのカテゴリ">
+            <button class="category-btn active" type="button" data-category="all">すべて</button>
+            <button class="category-btn" type="button" data-category="観光">🏯 観光</button>
+            <button class="category-btn" type="button" data-category="グルメ">🍴 グルメ</button>
+            <button class="category-btn" type="button" data-category="交通">🚉 交通</button>
+            <button class="category-btn" type="button" data-category="公共施設">🏛 公共施設</button>
+        </div>
+
+        <div id="info" aria-live="polite">地図上のピンをタップしてください。</div>
+
+        <div class="map-stage">
+            <div id="map" aria-label="新発田観光マップ"></div>
+            <button id="compassButton" type="button" aria-label="コンパスモードを切り替える" aria-pressed="false">🧭</button>
+            <button id="locationButton" type="button" aria-label="現在地を表示する">◎</button>
+        </div>
     </main>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://raruto.github.io/leaflet-rotate/dist/leaflet-rotate-src.js"></script>
     <script src="collection-data.js"></script>
     <script src="collection-tracker.js"></script>
     <script src="map.js"></script>
