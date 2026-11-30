@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>近くのスポット | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="nearby.css">
+</head>
+<body class="shibakore-page">
+  <header class="page-header">
+    <a class="back-button" href="index.html" aria-label="ホームへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>近くのスポット</h1>
+    <p>現在地から近い5件を表示</p>
+  </header>
+
+  <main class="nearby-page">
+    <section class="location-card" aria-labelledby="locationTitle">
+      <div class="location-icon" aria-hidden="true">📍</div>
+      <div>
+        <h2 id="locationTitle">現在地を確認</h2>
+        <p id="locationStatus" aria-live="polite">位置情報を取得しています...</p>
+      </div>
+      <button id="retryButton" type="button">再取得</button>
+    </section>
+
+    <button id="fallbackButton" class="fallback-button" type="button" hidden>
+      新発田駅周辺のスポットを見る
+    </button>
+
+    <section class="nearby-list-section" aria-labelledby="nearbyTitle">
+      <div class="nearby-heading">
+        <div>
+          <span>NEARBY</span>
+          <h2 id="nearbyTitle">近い順</h2>
+        </div>
+        <strong id="nearbyCount">—</strong>
+      </div>
+      <div id="nearbyList" class="nearby-list" aria-live="polite">
+        <div class="nearby-loading">スポットを探しています...</div>
+      </div>
+    </section>
+
+    <aside class="nearby-note">
+      <span aria-hidden="true">💡</span>
+      <p>スポットの100m以内に入ると、図鑑の写真・説明・3Dモデルが解放されます。</p>
+    </aside>
+  </main>
+
+  <script src="collection-data.js"></script>
+  <script src="collection-tracker.js"></script>
+  <script src="nearby.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

@@ -21,3 +21,4 @@ main{padding:18px 16px 28px}
 @media (min-width:700px){body{padding:25px 0}.phone{min-height:900px;border-radius:30px}.bottom-nav{position:absolute;transform:none;left:0}.header-menu{right:max(0px,calc((100vw - 460px)/2))}.menu-backdrop{left:max(0px,calc((100vw - 460px)/2));right:max(0px,calc((100vw - 460px)/2))}}
 @media (min-width:390px){.two-column{grid-template-columns:1fr 1fr}.two-column .feature-card{grid-template-columns:44px 1fr;padding:12px 10px}.two-column .feature-icon{width:44px;height:44px}.two-column .feature-card>strong{display:none}.two-column .feature-card h3{font-size:14px}.two-column .feature-card p{font-size:9px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.feature-card.nearby{--accent:#d75e46}
