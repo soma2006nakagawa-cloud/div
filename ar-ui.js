@@ -14,6 +14,9 @@
   const debug=document.getElementById("debug");
   const toggle=document.getElementById("arStatusToggle");
   if(debug&&toggle){
+    debug.classList.add("is-collapsed");
+    toggle.textContent="情報を見る";
+    toggle.setAttribute("aria-expanded","false");
     toggle.addEventListener("click",()=>{
       const collapsed=debug.classList.toggle("is-collapsed");
       toggle.textContent=collapsed?"情報を見る":"情報を隠す";

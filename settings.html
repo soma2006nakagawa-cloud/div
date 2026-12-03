@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>設定 | しばコレ</title>
-  <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="settings.css">
 </head>
 <body class="shibakore-page">
   <header class="page-header">
@@ -14,14 +14,40 @@
     <h1>設定</h1>
     <p>アプリの情報とデータ管理</p>
   </header>
-  <main>
-    <section class="simple-page-card">
+  <main class="settings-page">
+    <section class="settings-card">
+      <div class="settings-heading"><span>📊</span><div><h2>保存データ</h2><p>この端末に保存されている進み具合です。</p></div></div>
+      <div class="data-summary">
+        <div><strong id="settingsPoints">0</strong><span>ポイント</span></div>
+        <div><strong id="settingsCollection">0</strong><span>図鑑</span></div>
+        <div><strong id="settingsStamps">0</strong><span>スタンプ</span></div>
+        <div><strong id="settingsQuizzes">0</strong><span>クイズ</span></div>
+      </div>
+    </section>
+
+    <section class="settings-card">
+      <div class="settings-heading"><span>💾</span><div><h2>バックアップ</h2><p>機種変更やブラウザデータ削除に備えて保存できます。</p></div></div>
+      <div class="settings-actions">
+        <button id="exportButton" class="primary-action" type="button">進捗を保存</button>
+        <button id="importButton" class="secondary-action" type="button">進捗を復元</button>
+        <input id="importInput" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="settings-note">保存したJSONファイルは、しばコレの設定画面から復元できます。</p>
+    </section>
+
+    <section class="settings-card danger-card">
+      <div class="settings-heading"><span>🗑️</span><div><h2>データを初期化</h2><p>ポイント・図鑑・クイズ・スタンプ・実績をすべて削除します。</p></div></div>
+      <button id="resetButton" class="danger-action" type="button">すべての進捗を削除</button>
+    </section>
+
+    <section class="settings-card about-card">
       <h2>アプリについて</h2>
       <p>しばコレは、新発田の観光スポットをAR・地図・クイズ・スタンプラリーで楽しむ街歩きWebアプリです。</p>
-      <a class="simple-home-link" href="profile.html"><span>👤 マイページを確認</span><b>›</b></a>
-      <a class="simple-home-link" href="index.html"><span>🏠 ホームへ戻る</span><b>›</b></a>
+      <a href="profile.html">👤 マイページを確認</a>
     </section>
+    <p id="settingsMessage" class="settings-message" role="status" aria-live="polite"></p>
   </main>
+  <script src="settings.js"></script>
   <script src="app-ui.js"></script>
 </body>
 </html>

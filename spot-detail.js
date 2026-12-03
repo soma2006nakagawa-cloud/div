@@ -27,7 +27,7 @@ function render(){
         <div class="locked-preview"><span>未解放のコレクション</span></div>
       </section>
       <nav class="detail-actions" aria-label="スポットの操作">
-        <a class="map-action" href="map.html">🗺️ マップで探す <span>›</span></a>
+        <a class="map-action" href="map.html?spot=${encodeURIComponent(spot.id)}">🗺️ マップで探す <span>›</span></a>
         <a class="book-action" href="collection.html">📖 図鑑へ戻る <span>›</span></a>
       </nav>`;
     return;
@@ -36,7 +36,7 @@ function render(){
   const photo=spot.photo
     ?`<img src="${escapeHtml(spot.photo)}" alt="${name}の写真">`
     :`<div class="photo-placeholder">写真準備中</div>`;
-  const destination=`https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=walking`;
+  const destination=`map.html?spot=${encodeURIComponent(spot.id)}`;
 
   detailRoot.innerHTML=`
     <section class="spot-hero">
@@ -57,7 +57,7 @@ function render(){
       <model-viewer src="${escapeHtml(spot.model)}" alt="${name}の3Dモデル" camera-controls auto-rotate shadow-intensity="1"></model-viewer>
     </section>
     <nav class="detail-actions" aria-label="スポットの操作">
-      <a class="map-action" href="${destination}" target="_blank" rel="noopener">🗺️ ここまで歩く <span>›</span></a>
+      <a class="map-action" href="${destination}">🗺️ ここまで歩く <span>›</span></a>
       <a class="ar-action" href="ar-tourism.html">📷 観光ARを開く <span>›</span></a>
       <a class="book-action" href="collection.html">📖 図鑑へ戻る <span>›</span></a>
     </nav>`;
