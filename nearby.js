@@ -82,7 +82,7 @@ function renderNearby(latitude,longitude,accuracy,isFallback=false){
     const state=isUnlocked
       ?'<p class="unlock-state unlocked">✓ 図鑑解放済み</p>'
       :`<p class="unlock-state">あと約${remaining}mで図鑑解放</p>`;
-    const destination=`https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=walking`;
+    const destination=`map.html?spot=${encodeURIComponent(spot.id)}`;
 
     return `
       <article class="nearby-card">
@@ -99,7 +99,7 @@ function renderNearby(latitude,longitude,accuracy,isFallback=false){
           ${state}
         </div>
         <div class="nearby-actions">
-          <a class="walk-link" href="${destination}" target="_blank" rel="noopener">ここまで歩く</a>
+          <a class="walk-link" href="${destination}">ここまで歩く</a>
           <a class="detail-link" href="spot-detail.html?id=${encodeURIComponent(spot.id)}">図鑑を見る</a>
         </div>
       </article>`;

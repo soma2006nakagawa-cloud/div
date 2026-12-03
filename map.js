@@ -1,6 +1,9 @@
 const rotationSupported =
     typeof L.Map.prototype.setBearing === "function";
 
+const requestedSpotId = new URLSearchParams(window.location.search).get("spot");
+let requestedDestinationHandled = false;
+
 const map = L.map("map",{
     maxZoom:19,
     minZoom:5,
@@ -28,13 +31,17 @@ if (navigator.geolocation) {
             currentPosition = {lat,lng};
             map.setView([lat, lng], 18);
             updateCurrentMarker(lat,lng,position.coords.accuracy);
+            openRequestedDestination();
         },
         function() {
             document.getElementById("info").textContent =
                 "地図上のピンをタップしてください。現在地は右下の◎から取得できます。";
+            openRequestedDestination();
         },
         {enableHighAccuracy:true,maximumAge:5000,timeout:10000}
     );
+} else {
+    window.setTimeout(openRequestedDestination, 0);
 }
 
 L.tileLayer(
@@ -282,7 +289,7 @@ function matchingCollectionSpot(goal) {
     );
 }
 
-goals.forEach(goal => {
+function addGoalMarker(goal) {
     const marker = L.marker(
         [goal.lat, goal.lng],
         {
@@ -320,7 +327,75 @@ goals.forEach(goal => {
         marker: marker,
         goal: goal
     });
-});
+    return marker;
+}
+
+goals.forEach(addGoalMarker);
+
+function openRequestedDestination() {
+    if (!requestedSpotId || requestedDestinationHandled) {
+        return;
+    }
+
+    const collectionSpot = (window.COLLECTION_SPOTS || []).find(
+        spot => spot.id === requestedSpotId
+    );
+    if (!collectionSpot) {
+        return;
+    }
+
+    requestedDestinationHandled = true;
+    const distanceMeters = window.CollectionTracker
+        ? window.CollectionTracker.distanceMeters
+        : (lat1, lng1, lat2, lng2) => {
+            const rad = value => value * Math.PI / 180;
+            const R = 6371000;
+            const dLat = rad(lat2 - lat1);
+            const dLng = rad(lng2 - lng1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
+                Math.sin(dLng / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        };
+
+    let goal = goals.find(item =>
+        item.name === collectionSpot.name ||
+        distanceMeters(item.lat, item.lng, collectionSpot.lat, collectionSpot.lng) < 30
+    );
+
+    if (!goal) {
+        const category = collectionSpot.category === "ごはん"
+            ? "グルメ"
+            : collectionSpot.category === "その他"
+                ? "公共施設"
+                : "観光";
+        const icon = collectionSpot.category === "ごはん"
+            ? "🍴"
+            : collectionSpot.category === "自然"
+                ? "🌳"
+                : collectionSpot.category === "芸術・文化"
+                    ? "🎨"
+                    : collectionSpot.category === "その他"
+                        ? "📍"
+                        : "🏯";
+        goal = {
+            name: collectionSpot.name,
+            lat: collectionSpot.lat,
+            lng: collectionSpot.lng,
+            category,
+            icon
+        };
+        goals.push(goal);
+        addGoalMarker(goal);
+    }
+
+    map.setView([goal.lat, goal.lng], 17);
+    const markerItem = markers.find(item => item.goal === goal);
+    if (markerItem) {
+        markerItem.marker.openPopup();
+    }
+    startNavigation(goal);
+}
 
 // 目的地を選択
 function selectGoal(name) {
