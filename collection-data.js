@@ -104,7 +104,8 @@ window.COLLECTION_SPOTS=[
   {
     id:"fukiyakoji",name:"蕗谷虹児記念館",category:"芸術・文化",
     lat:37.951780,lng:139.327276,radius:100,
-    model:"fukiyakoji.glb",photo:null,
+    model:"fukiyakoji.glb",photo:"fukiyakoji.webp",
+    gallery:["fukiyakoji-wide.webp"],
     description:"新発田市出身の画家・蕗谷虹児の作品を展示する記念館です。唱歌「花嫁人形」の詩でも知られる虹児の世界を紹介しています。"
   },
   {

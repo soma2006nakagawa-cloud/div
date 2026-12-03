@@ -36,6 +36,14 @@ function render(){
   const photo=spot.photo
     ?`<img src="${escapeHtml(spot.photo)}" alt="${name}の写真">`
     :`<div class="photo-placeholder">写真準備中</div>`;
+  const gallery=Array.isArray(spot.gallery)&&spot.gallery.length
+    ?`<section class="spot-detail-card">
+        <h3>現地写真</h3>
+        <div class="spot-gallery">
+          ${spot.gallery.map((src,index)=>`<img src="${escapeHtml(src)}" alt="${name}の現地写真 ${index+1}">`).join("")}
+        </div>
+      </section>`
+    :"";
   const destination=`map.html?spot=${encodeURIComponent(spot.id)}`;
 
   detailRoot.innerHTML=`
@@ -52,6 +60,7 @@ function render(){
         <div><small>カテゴリー</small><strong>${category}</strong></div>
       </div>
     </section>
+    ${gallery}
     <section class="spot-detail-card">
       <h3>3Dモデル</h3>
       <model-viewer src="${escapeHtml(spot.model)}" alt="${name}の3Dモデル" camera-controls auto-rotate shadow-intensity="1"></model-viewer>
