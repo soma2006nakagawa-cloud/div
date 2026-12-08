@@ -54,6 +54,7 @@ achievements.forEach(item=>{
   item.unlocked=item.done||Boolean(saved[item.id]);
 });
 localStorage.setItem("unlockedAchievements",JSON.stringify(saved));
+window.dispatchEvent(new Event("shibakore-progress-changed"));
 
 let currentTitle=titleLevels[0];
 let nextTitle=null;

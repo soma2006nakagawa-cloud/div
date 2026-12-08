@@ -28,6 +28,7 @@
     if(newlyUnlocked.length){
       localStorage.setItem(STORAGE_KEY,JSON.stringify([...unlocked]));
       window.dispatchEvent(new CustomEvent("collection-unlocked",{detail:{spots:newlyUnlocked}}));
+      window.dispatchEvent(new Event("shibakore-progress-changed"));
     }
     window.dispatchEvent(new CustomEvent("collection-location",{detail:{latitude,longitude}}));
     return newlyUnlocked;

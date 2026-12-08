@@ -38,6 +38,7 @@ function awardStamp(spot){
     localStorage.setItem(STAMP_REWARD_KEY,new Date().toISOString());
     addPoints(COMPLETE_BONUS);
   }
+  window.dispatchEvent(new Event("shibakore-progress-changed"));
   return true;
 }
 

@@ -590,6 +590,8 @@ function resetGame() {
         "arrivalSpots",
         JSON.stringify([])
     );
+    localStorage.setItem("shibakoreForceCloudReplace","1");
+    window.dispatchEvent(new Event("shibakore-progress-changed"));
 
     alert("得点と回答履歴をリセットしました。");
 

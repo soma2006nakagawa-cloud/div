@@ -86,3 +86,105 @@ progressItems.forEach(([id,value,total])=>{
   document.getElementById(`${id}Percent`).textContent=`${rate}%`;
   document.getElementById(`${id}Progress`).style.width=`${rate}%`;
 });
+
+const accountElements={
+  avatar:document.getElementById("accountAvatar"),
+  photo:document.getElementById("accountPhoto"),
+  name:document.getElementById("accountName"),
+  email:document.getElementById("accountEmail"),
+  message:document.getElementById("authMessage"),
+  google:document.getElementById("googleLoginButton"),
+  guest:document.getElementById("guestLoginButton"),
+  logout:document.getElementById("logoutButton")
+};
+
+function setAuthBusy(busy){
+  [accountElements.google,accountElements.guest,accountElements.logout].forEach(button=>button.disabled=busy);
+}
+
+function setAuthMessage(message,type=""){
+  accountElements.message.textContent=message;
+  accountElements.message.className=`auth-message${type?` ${type}`:""}`;
+}
+
+function renderAccount(user){
+  if(!user){
+    accountElements.name.textContent="未ログイン";
+    accountElements.email.textContent="ログインすると進捗をクラウドに保存できます。";
+    accountElements.avatar.hidden=false;
+    accountElements.photo.hidden=true;
+    accountElements.google.hidden=false;
+    accountElements.google.textContent="Googleでログイン";
+    accountElements.guest.hidden=false;
+    accountElements.logout.hidden=true;
+    setAuthMessage("端末内に進捗を保存しています。");
+    return;
+  }
+
+  accountElements.name.textContent=user.isAnonymous?"ゲストユーザー":user.displayName||"しばコレユーザー";
+  accountElements.email.textContent=user.isAnonymous?"この端末のゲストアカウント":user.email||"Googleアカウントでログイン中";
+  if(user.photoURL&&!user.isAnonymous){
+    accountElements.photo.src=user.photoURL;
+    accountElements.photo.alt=`${accountElements.name.textContent}のプロフィール画像`;
+    accountElements.photo.hidden=false;
+    accountElements.avatar.hidden=true;
+  }else{
+    accountElements.avatar.textContent=user.isAnonymous?"🚶":"👤";
+    accountElements.avatar.hidden=false;
+    accountElements.photo.hidden=true;
+  }
+  accountElements.google.hidden=!user.isAnonymous;
+  accountElements.google.textContent="Googleアカウントと連携";
+  accountElements.guest.hidden=true;
+  accountElements.logout.hidden=false;
+  setAuthMessage(user.isAnonymous?"ゲストの進捗をクラウドに保存しています。":"Googleアカウントに進捗を同期しています。","success");
+}
+
+function firebaseErrorMessage(error){
+  const messages={
+    "auth/popup-closed-by-user":"ログイン画面が閉じられました。",
+    "auth/popup-blocked":"ログイン画面がブロックされました。ポップアップを許可してください。",
+    "auth/unauthorized-domain":"GitHub PagesのドメインがFirebaseで許可されていません。",
+    "auth/operation-not-allowed":"Firebaseでこのログイン方法が有効になっていません。",
+    "shibakore/sync-failed":"進捗を保存できなかったため、ログアウトを中止しました。通信状態を確認してください。",
+    "permission-denied":"Firestoreのセキュリティルールを確認してください。"
+  };
+  return messages[error?.code]||error?.message||"ログイン処理に失敗しました。";
+}
+
+accountElements.google.addEventListener("click",async()=>{
+  const service=window.ShibakoreFirebase;
+  if(!service){setAuthMessage("Firebaseを読み込んでいます。少し待ってからもう一度押してください。","error");return}
+  setAuthBusy(true);
+  setAuthMessage("Googleログインを開いています…");
+  try{await service.signInGoogle()}
+  catch(error){setAuthMessage(firebaseErrorMessage(error),"error")}
+  finally{setAuthBusy(false)}
+});
+
+accountElements.guest.addEventListener("click",async()=>{
+  const service=window.ShibakoreFirebase;
+  if(!service){setAuthMessage("Firebaseを読み込んでいます。少し待ってからもう一度押してください。","error");return}
+  setAuthBusy(true);
+  setAuthMessage("ゲストアカウントを作成しています…");
+  try{await service.signInGuest()}
+  catch(error){setAuthMessage(firebaseErrorMessage(error),"error")}
+  finally{setAuthBusy(false)}
+});
+
+accountElements.logout.addEventListener("click",async()=>{
+  const service=window.ShibakoreFirebase;
+  if(!service)return;
+  if(!window.confirm("ログアウトしますか？ 進捗はクラウドに保存されます。"))return;
+  setAuthBusy(true);
+  try{await service.signOut()}
+  catch(error){setAuthMessage(firebaseErrorMessage(error),"error");setAuthBusy(false)}
+});
+
+window.addEventListener("shibakore-auth-state",event=>renderAccount(event.detail.user));
+window.addEventListener("shibakore-sync-status",event=>{
+  const {state,message}=event.detail;
+  setAuthMessage(message,state==="error"?"error":state==="synced"?"success":"");
+});
+
+if(window.ShibakoreFirebase)renderAccount(window.ShibakoreFirebase.getUser());

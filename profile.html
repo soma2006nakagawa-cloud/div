@@ -17,6 +17,24 @@
     </header>
 
     <main>
+      <section class="account-card" aria-labelledby="accountHeading">
+        <div class="account-user">
+          <div id="accountAvatar" class="account-avatar" aria-hidden="true">👤</div>
+          <img id="accountPhoto" class="account-photo" alt="" hidden>
+          <div>
+            <span id="accountHeading">しばコレアカウント</span>
+            <h2 id="accountName">未ログイン</h2>
+            <p id="accountEmail">ログインすると進捗をクラウドに保存できます。</p>
+          </div>
+        </div>
+        <p id="authMessage" class="auth-message" role="status" aria-live="polite">端末内に進捗を保存しています。</p>
+        <div class="auth-actions">
+          <button id="googleLoginButton" class="google-login" type="button">Googleでログイン</button>
+          <button id="guestLoginButton" class="guest-login" type="button">ゲストで利用</button>
+          <button id="logoutButton" class="logout-button" type="button" hidden>ログアウト</button>
+        </div>
+      </section>
+
       <section class="hero-card">
         <div class="avatar">👤</div>
         <div>
@@ -53,6 +71,7 @@
       </section>
     </main>
   </div>
+  <script type="module" src="firebase-service.js"></script>
   <script src="collection-data.js"></script>
   <script src="profile.js"></script>
   <script src="app-ui.js"></script>

@@ -1,6 +1,7 @@
 const STORAGE_KEYS=[
   "totalScore",
   "answeredSpots",
+  "arrivalSpots",
   "unlockedCollection",
   "collectedStamps",
   "stampRewardsAwarded",
@@ -65,6 +66,8 @@ async function importProgress(file){
       if(typeof value==="string")localStorage.setItem(key,value);
       else localStorage.removeItem(key);
     });
+    localStorage.setItem("shibakoreForceCloudReplace","1");
+    window.dispatchEvent(new Event("shibakore-progress-changed"));
     renderSummary();
     showMessage("進捗データを復元しました。");
   }catch(error){
@@ -82,6 +85,8 @@ document.getElementById("importInput").addEventListener("change",event=>{
 document.getElementById("resetButton").addEventListener("click",()=>{
   if(!window.confirm("すべての進捗を削除します。この操作は元に戻せません。"))return;
   STORAGE_KEYS.forEach(key=>localStorage.removeItem(key));
+  localStorage.setItem("shibakoreForceCloudReplace","1");
+  window.dispatchEvent(new Event("shibakore-progress-changed"));
   renderSummary();
   showMessage("進捗データを初期化しました。");
 });
