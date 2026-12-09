@@ -428,4 +428,5 @@ onIdTokenChanged(auth,async user=>{
 });
 
 export {app,auth,db,firebaseConfig,readProgress,publicStats};
+export default api;
 

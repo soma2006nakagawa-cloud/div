@@ -8,7 +8,27 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<div class="phone">
+<section id="welcomeLogin" class="welcome-login" role="dialog" aria-modal="true" aria-labelledby="welcomeLoginTitle">
+  <div class="welcome-login-card">
+    <div class="welcome-login-brand" aria-label="しばコレ">しば<span>コレ</span></div>
+    <div class="welcome-login-visual" aria-hidden="true"><span>🏯</span><i>🌸</i><b>🚶</b></div>
+    <p class="welcome-login-eyebrow">WELCOME TO SHIBAKORE</p>
+    <h1 id="welcomeLoginTitle">新発田のまち歩きを<br>はじめよう</h1>
+    <p class="welcome-login-description">ログインすると、ポイントや図鑑、スタンプなどの進み具合を保存できます。</p>
+
+    <div id="welcomeLoginLoading" class="welcome-login-loading" role="status">
+      <span></span>アカウントを確認しています…
+    </div>
+    <div id="welcomeLoginActions" class="welcome-login-actions" hidden>
+      <button id="welcomeGoogleButton" class="welcome-google-button" type="button"><span>G</span>Googleでログイン</button>
+      <button id="welcomeGuestButton" class="welcome-guest-button" type="button">ゲストで始める</button>
+      <small>ゲストでも遊べます。あとからマイページでGoogleアカウントと連携できます。</small>
+    </div>
+    <p id="welcomeLoginMessage" class="welcome-login-message" role="alert"></p>
+  </div>
+</section>
+
+<div class="phone" inert aria-hidden="true">
   <header class="app-header">
     <div class="brand">
       <p class="eyebrow">新発田まち歩きアプリ</p>
@@ -92,7 +112,7 @@
     <a href="evacuation.html"><span>🛡️</span><p>ひなん</p></a>
   </nav>
 </div>
-<script type="module" src="firebase-service.js"></script>
+<script type="module" src="welcome-login.js"></script>
 <script src="home.js"></script>
 </body>
 </html>
