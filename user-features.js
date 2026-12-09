@@ -1,7 +1,8 @@
 (function(){
   const FAVORITES_KEY="favoriteSpots";
   const VISITS_KEY="visitHistory";
-  const MISSIONS_KEY="dailyMissions";
+  const MISSIONS_KEY="missionProgress";
+  const LEGACY_MISSIONS_KEY="dailyMissions";
   const VISIT_COOLDOWN=6*60*60*1000;
   const VISIT_WRITE_THROTTLE=15*60*1000;
 
@@ -22,11 +23,6 @@
     window.dispatchEvent(new CustomEvent("shibakore-user-updated",{detail:{key,value}}));
   }
 
-  function today(){
-    const date=new Date();
-    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
-  }
-
   function getFavorites(){
     const value=readJson(FAVORITES_KEY,[]);
     return Array.isArray(value)?value:[];
@@ -34,32 +30,41 @@
 
   function isFavorite(spotId){return getFavorites().includes(spotId)}
 
-  function dailyData(){
-    const all=readJson(MISSIONS_KEY,{});
-    const date=today();
-    const day=all[date]||{};
+  function normalizeMissionProgress(value){
+    const progress=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
     return {
-      all,
-      date,
-      day:{
-        visits:Array.isArray(day.visits)?day.visits:[],
-        favorites:Array.isArray(day.favorites)?day.favorites:[],
-        views:Array.isArray(day.views)?day.views:[],
-        quizzes:Array.isArray(day.quizzes)?day.quizzes:[],
-        claimed:Array.isArray(day.claimed)?day.claimed:[]
-      }
+      visits:Array.isArray(progress.visits)?progress.visits:[],
+      favorites:Array.isArray(progress.favorites)?progress.favorites:[],
+      views:Array.isArray(progress.views)?progress.views:[],
+      quizzes:Array.isArray(progress.quizzes)?progress.quizzes:[],
+      claimed:Array.isArray(progress.claimed)?progress.claimed:[]
     };
   }
 
-  function updateDaily(type,id){
+  function missionProgress(){
+    const saved=readJson(MISSIONS_KEY,null);
+    if(saved&&typeof saved==="object"&&!Array.isArray(saved))return normalizeMissionProgress(saved);
+
+    const migrated=normalizeMissionProgress({});
+    const legacy=readJson(LEGACY_MISSIONS_KEY,{});
+    Object.values(legacy&&typeof legacy==="object"?legacy:{}).forEach(day=>{
+      const value=normalizeMissionProgress(day);
+      Object.keys(migrated).forEach(type=>{
+        migrated[type]=[...new Set([...migrated[type],...value[type]])];
+      });
+    });
+    if(Object.values(migrated).some(values=>values.length)){
+      localStorage.setItem(MISSIONS_KEY,JSON.stringify(migrated));
+    }
+    return migrated;
+  }
+
+  function updateMission(type,id){
     if(!["visits","favorites","views","quizzes"].includes(type)||!id)return;
-    const {all,date,day}=dailyData();
-    if(day[type].includes(id))return false;
-    day[type].push(id);
-    all[date]=day;
-    const dates=Object.keys(all).sort().reverse();
-    dates.slice(31).forEach(oldDate=>delete all[oldDate]);
-    writeJson(MISSIONS_KEY,all);
+    const progress=missionProgress();
+    if(progress[type].includes(id))return false;
+    progress[type].push(id);
+    writeJson(MISSIONS_KEY,progress);
     return true;
   }
 
@@ -68,7 +73,7 @@
     const exists=favorites.includes(spotId);
     const next=exists?favorites.filter(id=>id!==spotId):[...favorites,spotId];
     writeJson(FAVORITES_KEY,next);
-    if(!exists)updateDaily("favorites",spotId);
+    if(!exists)updateMission("favorites",spotId);
     return !exists;
   }
 
@@ -84,7 +89,7 @@
     const now=Date.now();
     const previousTime=Date.parse(previous.lastVisited||0)||0;
     if(previousTime&&now-previousTime<VISIT_WRITE_THROTTLE){
-      updateDaily("visits",spotId);
+      updateMission("visits",spotId);
       return;
     }
     visits[spotId]={
@@ -94,29 +99,28 @@
       count:(Number(previous.count)||0)+(now-previousTime>=VISIT_COOLDOWN?1:0)
     };
     writeJson(VISITS_KEY,visits);
-    updateDaily("visits",spotId);
+    updateMission("visits",spotId);
   }
 
-  function recordView(spotId){updateDaily("views",spotId)}
-  function recordQuiz(quizId){updateDaily("quizzes",quizId||`quiz-${Date.now()}`)}
+  function recordView(spotId){updateMission("views",spotId)}
+  function recordQuiz(quizId){updateMission("quizzes",quizId||`quiz-${Date.now()}`)}
 
   function getMissions(){
-    const {day}=dailyData();
+    const progress=missionProgress();
     return missionDefinitions.map(mission=>({
       ...mission,
-      progress:Math.min(mission.target,day[mission.type].length),
-      complete:day[mission.type].length>=mission.target,
-      claimed:day.claimed.includes(mission.id)
+      progress:Math.min(mission.target,progress[mission.type].length),
+      complete:progress[mission.type].length>=mission.target,
+      claimed:progress.claimed.includes(mission.id)
     }));
   }
 
   function claimMission(missionId){
     const mission=getMissions().find(item=>item.id===missionId);
     if(!mission||!mission.complete||mission.claimed)return {ok:false,mission};
-    const {all,date,day}=dailyData();
-    day.claimed.push(mission.id);
-    all[date]=day;
-    localStorage.setItem(MISSIONS_KEY,JSON.stringify(all));
+    const progress=missionProgress();
+    progress.claimed.push(mission.id);
+    localStorage.setItem(MISSIONS_KEY,JSON.stringify(progress));
     const score=Number(localStorage.getItem("totalScore"))||0;
     localStorage.setItem("totalScore",String(score+mission.reward));
     window.dispatchEvent(new Event("shibakore-progress-changed"));
@@ -127,7 +131,6 @@
   function spotById(id){return (window.COLLECTION_SPOTS||[]).find(spot=>spot.id===id)||null}
 
   window.ShibakoreUser={
-    today,
     getFavorites,
     isFavorite,
     toggleFavorite,

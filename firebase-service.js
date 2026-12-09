@@ -34,6 +34,7 @@ const PROGRESS_KEYS=[
   "favoriteSpots",
   "visitHistory",
   "dailyMissions",
+  "missionProgress",
   "collectedStamps",
   "stampRewardsAwarded",
   "unlockedAchievements",
@@ -42,7 +43,7 @@ const PROGRESS_KEYS=[
   "profileAvatar"
 ];
 const ARRAY_KEYS=["answeredSpots","arrivalSpots","unlockedCollection","answeredManagedQuizzes","favoriteSpots"];
-const OBJECT_KEYS=["collectedStamps","unlockedAchievements","visitHistory","dailyMissions"];
+const OBJECT_KEYS=["collectedStamps","unlockedAchievements","visitHistory","dailyMissions","missionProgress"];
 const SCALAR_KEYS=["stampRewardsAwarded","profileNickname","profileBio","profileAvatar"];
 const OWNER_KEY="shibakoreDataOwner";
 const FORCE_REPLACE_KEY="shibakoreForceCloudReplace";
@@ -135,6 +136,23 @@ function mergeDailyMissions(cloudValue,localValue){
   return result;
 }
 
+function mergeMissionProgress(cloudValue,localValue){
+  const union=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];
+  return {
+    visits:union(cloudValue?.visits,localValue?.visits),
+    favorites:union(cloudValue?.favorites,localValue?.favorites),
+    views:union(cloudValue?.views,localValue?.views),
+    quizzes:union(cloudValue?.quizzes,localValue?.quizzes),
+    claimed:union(cloudValue?.claimed,localValue?.claimed)
+  };
+}
+
+function progressFromDailyMissions(value){
+  return Object.values(normalizeObject(value)).reduce(
+    (result,day)=>mergeMissionProgress(result,normalizeObject(day)),
+    mergeMissionProgress({},{}));
+}
+
 function mergeProgress(cloud,local){
   const merged={};
   const cloudScore=Number(cloud.totalScore)||0;
@@ -162,11 +180,20 @@ function mergeProgress(cloud,local){
       ?mergeVisitHistory(cloudObject,localObject)
       :key==="dailyMissions"
         ?mergeDailyMissions(cloudObject,localObject)
-        :{...cloudObject,...localObject};
+        :key==="missionProgress"
+          ?mergeMissionProgress(cloudObject,localObject)
+          :{...cloudObject,...localObject};
     if(Object.keys(value).length||cloud[key]!==undefined||local[key]!==undefined){
       merged[key]=JSON.stringify(value);
     }
   });
+
+  const legacyProgress=progressFromDailyMissions(parseJson(merged.dailyMissions,{}));
+  const persistentProgress=normalizeObject(parseJson(merged.missionProgress,{}));
+  const missionProgress=mergeMissionProgress(legacyProgress,persistentProgress);
+  if(Object.values(missionProgress).some(values=>values.length)){
+    merged.missionProgress=JSON.stringify(missionProgress);
+  }
 
   SCALAR_KEYS.forEach(key=>{
     const value=local[key]!==undefined?local[key]:cloud[key];

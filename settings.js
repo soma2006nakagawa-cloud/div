@@ -7,6 +7,7 @@ const STORAGE_KEYS=[
   "favoriteSpots",
   "visitHistory",
   "dailyMissions",
+  "missionProgress",
   "collectedStamps",
   "stampRewardsAwarded",
   "unlockedAchievements",
