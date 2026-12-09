@@ -261,10 +261,18 @@ let inCompassMode = false;
 
 const markers = [];
 
+function escapeMapText(value) {
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]
+    );
+}
+
 // カスタムアイコンを作成
 function createIcon(goal) {
     const color =
         categoryColors[goal.category] || "#777";
+    const icon = escapeMapText(goal.icon);
     return L.divIcon({
         className: "custom-marker",
         html: `
@@ -272,7 +280,7 @@ function createIcon(goal) {
                 class="marker-circle"
                 style="background-color: ${color};"
             >
-                ${goal.icon}
+                ${icon}
             </div>
         `,
         iconSize: [44, 44],
@@ -297,6 +305,13 @@ function matchingCollectionSpot(goal) {
 }
 
 function addGoalMarker(goal) {
+    const safeName = escapeMapText(goal.name);
+    const safeCategory = escapeMapText(goal.category);
+    const safeIcon = escapeMapText(goal.icon);
+    const safeDescription = goal.description
+        ? `<div class="popup-description">${escapeMapText(goal.description)}</div>`
+        : "";
+    const encodedName = encodeURIComponent(goal.name).replace(/'/g, "%27");
     const marker = L.marker(
         [goal.lat, goal.lng],
         {
@@ -313,17 +328,18 @@ function addGoalMarker(goal) {
     marker.bindPopup(`
         <div class="popup">
             <div class="popup-icon">
-                ${goal.icon}
+                ${safeIcon}
             </div>
             <div class="popup-name">
-                ${goal.name}
+                ${safeName}
             </div>
             <div class="popup-category">
-                ${goal.category}
+                ${safeCategory}
             </div>
+            ${safeDescription}
             <button
                 class="popup-button"
-                onclick="selectGoal('${goal.name}')"
+                onclick="selectGoal(decodeURIComponent('${encodedName}'))"
             >
                 🚶 ここまで案内
             </button>
@@ -338,6 +354,28 @@ function addGoalMarker(goal) {
 }
 
 goals.forEach(addGoalMarker);
+
+window.ShibakoreMap={
+    addManagedSpots(items){
+        (Array.isArray(items)?items:[]).forEach(item=>{
+            const lat=Number(item.lat);
+            const lng=Number(item.lng);
+            if(!Number.isFinite(lat)||!Number.isFinite(lng)||!item.name)return;
+            if(goals.some(goal=>goal.managedId===item.id))return;
+            const goal={
+                managedId:item.id,
+                name:String(item.name).slice(0,80),
+                lat,
+                lng,
+                category:String(item.category||"観光").slice(0,30),
+                icon:String(item.icon||"📍").slice(0,8),
+                description:String(item.description||"").slice(0,240)
+            };
+            goals.push(goal);
+            addGoalMarker(goal);
+        });
+    }
+};
 
 function openRequestedDestination() {
     if (!requestedSpotId || requestedDestinationHandled) {
@@ -419,15 +457,18 @@ function selectGoal(name) {
 //ナビ開始
 function startNavigation(goal) {
     selectedGoal = goal;
+    const safeIcon = escapeMapText(goal.icon);
+    const safeName = escapeMapText(goal.name);
+    const safeCategory = escapeMapText(goal.category);
     document
         .getElementById("info")
         .innerHTML = `
             <div class="destination-name">
-                ${goal.icon}
-                ${goal.name}
+                ${safeIcon}
+                ${safeName}
             </div>
             <div class="destination-category">
-                ${goal.category}
+                ${safeCategory}
             </div>
             <div class="loading-message">
                 📍 現在地を取得しています...

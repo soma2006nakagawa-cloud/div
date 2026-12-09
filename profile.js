@@ -121,7 +121,8 @@ function renderAccount(user){
     return;
   }
 
-  accountElements.name.textContent=user.isAnonymous?"ゲストユーザー":user.displayName||"しばコレユーザー";
+  const settings=window.ShibakoreFirebase?.getProfileSettings?.()||{};
+  accountElements.name.textContent=settings.nickname||(user.isAnonymous?"ゲストユーザー":user.displayName||"しばコレユーザー");
   accountElements.email.textContent=user.isAnonymous?"この端末のゲストアカウント":user.email||"Googleアカウントでログイン中";
   if(user.photoURL&&!user.isAnonymous){
     accountElements.photo.src=user.photoURL;
@@ -129,7 +130,7 @@ function renderAccount(user){
     accountElements.photo.hidden=false;
     accountElements.avatar.hidden=true;
   }else{
-    accountElements.avatar.textContent=user.isAnonymous?"🚶":"👤";
+    accountElements.avatar.textContent=settings.avatarEmoji||(user.isAnonymous?"🚶":"👤");
     accountElements.avatar.hidden=false;
     accountElements.photo.hidden=true;
   }
@@ -187,4 +188,38 @@ window.addEventListener("shibakore-sync-status",event=>{
   setAuthMessage(message,state==="error"?"error":state==="synced"?"success":"");
 });
 
-if(window.ShibakoreFirebase)renderAccount(window.ShibakoreFirebase.getUser());
+function populateProfileForm(){
+  const service=window.ShibakoreFirebase;
+  if(!service)return;
+  const settings=service.getProfileSettings();
+  document.getElementById("profileNickname").value=settings.nickname||"";
+  document.getElementById("profileBio").value=settings.bio||"";
+  document.getElementById("profileAvatar").value=settings.avatarEmoji||"👤";
+}
+
+document.getElementById("profileEditForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const service=window.ShibakoreFirebase;
+  const message=document.getElementById("profileEditMessage");
+  if(!service){message.textContent="Firebaseを読み込んでいます。";return}
+  const button=event.submitter;
+  try{
+    button.disabled=true;
+    const settings=await service.updateProfileSettings({
+      nickname:document.getElementById("profileNickname").value,
+      bio:document.getElementById("profileBio").value,
+      avatarEmoji:document.getElementById("profileAvatar").value
+    });
+    message.textContent="プロフィールを保存しました。";
+    message.className="feature-message success";
+    const user=service.getUser();
+    if(user)renderAccount(user);
+  }catch(error){message.textContent=error.message;message.className="feature-message error"}
+  finally{button.disabled=false}
+});
+
+window.addEventListener("shibakore-auth-state",populateProfileForm);
+window.addEventListener("shibakore-data-synced",populateProfileForm);
+window.addEventListener("shibakore-profile-updated",populateProfileForm);
+
+if(window.ShibakoreFirebase){renderAccount(window.ShibakoreFirebase.getUser());populateProfileForm()}

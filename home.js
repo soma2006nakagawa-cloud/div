@@ -6,6 +6,7 @@ const menuCloseButton=document.getElementById("menuCloseButton");
 function closeMenu(){
   headerMenu.classList.remove("open");
   headerMenu.setAttribute("aria-hidden","true");
+  headerMenu.inert=true;
   menuBackdrop.hidden=true;
   document.body.classList.remove("menu-open");
   menuButton.setAttribute("aria-expanded","false");
@@ -15,6 +16,7 @@ function closeMenu(){
 function openMenu(){
   headerMenu.classList.add("open");
   headerMenu.setAttribute("aria-hidden","false");
+  headerMenu.inert=false;
   menuBackdrop.hidden=false;
   document.body.classList.add("menu-open");
   menuButton.setAttribute("aria-expanded","true");

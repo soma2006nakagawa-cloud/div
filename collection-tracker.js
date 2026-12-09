@@ -12,7 +12,10 @@
   }
 
   function getUnlocked(){
-    try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}
+    try{
+      const value=JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(value)?value:[];
+    }
     catch(error){return []}
   }
 
@@ -20,7 +23,11 @@
     const unlocked=new Set(getUnlocked());
     const newlyUnlocked=[];
     spots.forEach(spot=>{
-      if(!unlocked.has(spot.id)&&distanceMeters(latitude,longitude,spot.lat,spot.lng)<=spot.radius){
+      const isNearby=distanceMeters(latitude,longitude,spot.lat,spot.lng)<=spot.radius;
+      if(isNearby){
+        window.ShibakoreUser?.recordVisit(spot.id,spot.name);
+      }
+      if(!unlocked.has(spot.id)&&isNearby){
         unlocked.add(spot.id);
         newlyUnlocked.push(spot);
       }

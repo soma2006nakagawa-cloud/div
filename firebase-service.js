@@ -30,12 +30,20 @@ const PROGRESS_KEYS=[
   "answeredSpots",
   "arrivalSpots",
   "unlockedCollection",
+  "answeredManagedQuizzes",
+  "favoriteSpots",
+  "visitHistory",
+  "dailyMissions",
   "collectedStamps",
   "stampRewardsAwarded",
-  "unlockedAchievements"
+  "unlockedAchievements",
+  "profileNickname",
+  "profileBio",
+  "profileAvatar"
 ];
-const ARRAY_KEYS=["answeredSpots","arrivalSpots","unlockedCollection"];
-const OBJECT_KEYS=["collectedStamps","unlockedAchievements"];
+const ARRAY_KEYS=["answeredSpots","arrivalSpots","unlockedCollection","answeredManagedQuizzes","favoriteSpots"];
+const OBJECT_KEYS=["collectedStamps","unlockedAchievements","visitHistory","dailyMissions"];
+const SCALAR_KEYS=["stampRewardsAwarded","profileNickname","profileBio","profileAvatar"];
 const OWNER_KEY="shibakoreDataOwner";
 const FORCE_REPLACE_KEY="shibakoreForceCloudReplace";
 const MERGE_NEXT_LOGIN_KEY="shibakoreMergeNextLogin";
@@ -93,6 +101,40 @@ function normalizeObject(value){
   return value&&typeof value==="object"?value:{};
 }
 
+function mergeVisitHistory(cloudValue,localValue){
+  const result={...cloudValue};
+  Object.entries(localValue).forEach(([id,visit])=>{
+    const previous=result[id]||{};
+    const previousTime=Date.parse(previous.lastVisited||previous.date||0)||0;
+    const nextTime=Date.parse(visit?.lastVisited||visit?.date||0)||0;
+    result[id]={
+      ...previous,
+      ...visit,
+      count:Math.max(Number(previous.count)||0,Number(visit?.count)||0),
+      lastVisited:new Date(Math.max(previousTime,nextTime)||Date.now()).toISOString()
+    };
+  });
+  return result;
+}
+
+function mergeDailyMissions(cloudValue,localValue){
+  const result={...cloudValue};
+  Object.entries(localValue).forEach(([date,day])=>{
+    const previous=result[date]||{};
+    const union=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];
+    result[date]={
+      ...previous,
+      ...day,
+      visits:union(previous.visits,day?.visits),
+      favorites:union(previous.favorites,day?.favorites),
+      views:union(previous.views,day?.views),
+      quizzes:union(previous.quizzes,day?.quizzes),
+      claimed:union(previous.claimed,day?.claimed)
+    };
+  });
+  return result;
+}
+
 function mergeProgress(cloud,local){
   const merged={};
   const cloudScore=Number(cloud.totalScore)||0;
@@ -116,14 +158,20 @@ function mergeProgress(cloud,local){
   OBJECT_KEYS.forEach(key=>{
     const cloudObject=normalizeObject(parseJson(cloud[key],{}));
     const localObject=normalizeObject(parseJson(local[key],{}));
-    const value={...cloudObject,...localObject};
+    const value=key==="visitHistory"
+      ?mergeVisitHistory(cloudObject,localObject)
+      :key==="dailyMissions"
+        ?mergeDailyMissions(cloudObject,localObject)
+        :{...cloudObject,...localObject};
     if(Object.keys(value).length||cloud[key]!==undefined||local[key]!==undefined){
       merged[key]=JSON.stringify(value);
     }
   });
 
-  const reward=local.stampRewardsAwarded||cloud.stampRewardsAwarded;
-  if(reward!==undefined)merged.stampRewardsAwarded=reward;
+  SCALAR_KEYS.forEach(key=>{
+    const value=local[key]!==undefined?local[key]:cloud[key];
+    if(value!==undefined)merged[key]=value;
+  });
   return merged;
 }
 
@@ -149,11 +197,50 @@ function progressDiffers(first,second){
 function profileFields(user){
   return {
     displayName:user.displayName||(user.isAnonymous?"ゲストユーザー":"しばコレユーザー"),
+    nickname:localStorage.getItem("profileNickname")||user.displayName||(user.isAnonymous?"ゲストユーザー":"しばコレユーザー"),
+    bio:localStorage.getItem("profileBio")||"",
+    avatarEmoji:localStorage.getItem("profileAvatar")||"👤",
     email:user.email||null,
     photoURL:user.photoURL||null,
     isAnonymous:user.isAnonymous,
     lastLoginAt:serverTimestamp()
   };
+}
+
+function publicStats(progress){
+  const arrayLength=key=>{
+    const value=parseJson(progress[key],[]);
+    return Array.isArray(value)?value.length:0;
+  };
+  const objectLength=key=>Object.keys(normalizeObject(parseJson(progress[key],{}))).length;
+  const score=Number(progress.totalScore)||0;
+  const levels=[
+    [4250,"新発田観光名人"],
+    [3000,"しばコレマスター"],
+    [1500,"新発田探検家"],
+    [500,"街歩き見習い"],
+    [0,"新発田ビギナー"]
+  ];
+  return {
+    score,
+    collectionCount:arrayLength("unlockedCollection"),
+    quizCount:arrayLength("answeredSpots"),
+    stampCount:objectLength("collectedStamps"),
+    title:levels.find(([points])=>score>=points)?.[1]||"新発田ビギナー"
+  };
+}
+
+async function writePublicProfile(user,progress){
+  const fields=profileFields(user);
+  await setDoc(doc(db,"publicProfiles",user.uid),{
+    uid:user.uid,
+    nickname:fields.nickname,
+    bio:fields.bio,
+    avatarEmoji:fields.avatarEmoji,
+    photoURL:user.photoURL||null,
+    ...publicStats(progress),
+    updatedAt:serverTimestamp()
+  },{merge:true});
 }
 
 async function writeUserProgress(user,progress,extra={}){
@@ -163,6 +250,29 @@ async function writeUserProgress(user,progress,extra={}){
     progressJson:JSON.stringify(progress),
     updatedAt:serverTimestamp()
   },{merge:true});
+  try{
+    await writePublicProfile(user,progress);
+  }catch(error){
+    console.warn("Public profile synchronization is not available yet",error);
+  }
+}
+
+async function updateProfileSettings(settings){
+  const user=auth.currentUser;
+  if(!user){
+    const error=new Error("プロフィールの保存にはログインが必要です。");
+    error.code="auth/required";
+    throw error;
+  }
+  const nickname=String(settings.nickname||"").trim().slice(0,24)||"しばコレユーザー";
+  const bio=String(settings.bio||"").trim().slice(0,100);
+  const avatarEmoji=String(settings.avatarEmoji||"👤").slice(0,8);
+  localStorage.setItem("profileNickname",nickname);
+  localStorage.setItem("profileBio",bio);
+  localStorage.setItem("profileAvatar",avatarEmoji);
+  await writeUserProgress(user,readProgress());
+  emit("shibakore-profile-updated",{nickname,bio,avatarEmoji});
+  return {nickname,bio,avatarEmoji};
 }
 
 async function synchronizeUser(user){
@@ -187,6 +297,12 @@ async function synchronizeUser(user){
     const cloudNeedsUpdate=!snapshot.exists()||progressDiffers(cloud,merged);
     if(cloudNeedsUpdate){
       await writeUserProgress(user,merged,snapshot.exists()?{}:{createdAt:serverTimestamp()});
+    }else{
+      try{
+        await writePublicProfile(user,merged);
+      }catch(error){
+        console.warn("Public profile synchronization is not available yet",error);
+      }
     }
 
     emit("shibakore-sync-status",{state:"synced",message:"進捗をクラウドに同期しました。"});
@@ -263,6 +379,12 @@ const api={
   signInGuest,
   signOut:signOutUser,
   syncNow:pushProgress,
+  updateProfileSettings,
+  getProfileSettings:()=>({
+    nickname:localStorage.getItem("profileNickname")||auth.currentUser?.displayName||"",
+    bio:localStorage.getItem("profileBio")||"",
+    avatarEmoji:localStorage.getItem("profileAvatar")||"👤"
+  }),
   replaceCloudProgress:()=>{
     localStorage.setItem(FORCE_REPLACE_KEY,"1");
     return pushProgress();
@@ -277,4 +399,6 @@ onIdTokenChanged(auth,async user=>{
   emit("shibakore-auth-state",{user:api.user});
   if(user)await synchronizeUser(user);
 });
+
+export {app,auth,db,firebaseConfig,readProgress,publicStats};
 

@@ -3,9 +3,16 @@ const STORAGE_KEYS=[
   "answeredSpots",
   "arrivalSpots",
   "unlockedCollection",
+  "answeredManagedQuizzes",
+  "favoriteSpots",
+  "visitHistory",
+  "dailyMissions",
   "collectedStamps",
   "stampRewardsAwarded",
-  "unlockedAchievements"
+  "unlockedAchievements",
+  "profileNickname",
+  "profileBio",
+  "profileAvatar"
 ];
 
 function readArray(key){

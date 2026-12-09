@@ -384,6 +384,7 @@ function startQuiz() {
             "answeredSpots",
             JSON.stringify(answeredSpots)
         );
+        window.ShibakoreUser?.recordQuiz(spotName);
         window.dispatchEvent(new Event("shibakore-progress-changed"));
 
         // クイズ画面を消す
