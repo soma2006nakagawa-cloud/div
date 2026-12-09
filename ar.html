@@ -18,7 +18,7 @@ video,canvas{position:fixed!important;top:0!important;left:-5vw!important;width:
 </head>
 <body>
 <div id="debug">GPS取得待機中...</div>
-<div id="back"><button onclick="location.href='index.html'">← ホーム</button></div>
+<div id="back"><button type="button" onclick="location.href='index.html'">← ホーム</button></div>
 <a-scene vr-mode-ui="enabled:false" embedded renderer="antialias:true;alpha:true;colorManagement:true;logarithmicDepthBuffer:true" arjs="sourceType:webcam;sourceWidth:1280;sourceHeight:720;displayWidth:1280;displayHeight:720;gpsMinDistance:5;gpsTimeInterval:1000;">
 <a-camera gps-camera rotation-reader camera="far:500;near:0.5"></a-camera>
 

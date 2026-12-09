@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>コミュニティ | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
+</head>
+<body class="shibakore-page">
+  <header class="page-header">
+    <a class="back-button" href="index.html" aria-label="ホームへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>コミュニティ</h1>
+    <p>みんなと街歩きを楽しむ</p>
+  </header>
+  <main class="feature-page">
+    <div class="tab-bar community-tabs" role="tablist">
+      <button class="active" type="button" data-tab="ranking">🏆 ランキング</button>
+      <button type="button" data-tab="friends">🤝 フレンド</button>
+      <button type="button" data-tab="groups">👥 グループ</button>
+      <button type="button" data-tab="news">📢 お知らせ</button>
+    </div>
+
+    <section id="rankingPanel" class="feature-panel tab-panel active">
+      <h2>街歩きランキング</h2>
+      <p>公開プロフィールのポイント順です。</p>
+      <div id="rankingList" class="feature-list"><div class="feature-empty">読み込み中...</div></div>
+    </section>
+
+    <section id="friendsPanel" class="feature-panel tab-panel">
+      <h2>フレンド</h2>
+      <p>ユーザーIDを教え合って申請できます。</p>
+      <div id="myFriendCode" class="room-code uid-code">ログインが必要です</div>
+      <div class="feature-actions"><button id="copyFriendCode" class="feature-button secondary" type="button" disabled>自分のIDをコピー</button></div>
+      <form id="friendForm" class="feature-form">
+        <label>相手のユーザーID<input id="friendUid" type="text" autocomplete="off" placeholder="Firebase UIDを入力"></label>
+        <button class="feature-button" type="submit">フレンド申請</button>
+      </form>
+      <p id="friendMessage" class="feature-message" role="status"></p>
+      <div id="friendList" class="feature-list"></div>
+    </section>
+
+    <section id="groupsPanel" class="feature-panel tab-panel">
+      <h2>街歩きグループ</h2>
+      <p>学校・友達・家族でグループを作れます。</p>
+      <form id="createGroupForm" class="feature-form"><label>グループ名<input id="groupName" type="text" maxlength="30" placeholder="例：新発田探検部"></label><button class="feature-button" type="submit">グループ作成</button></form>
+      <form id="joinGroupForm" class="feature-form"><label>参加コード<input id="groupCode" type="text" maxlength="7" placeholder="7文字のコード"></label><button class="feature-button secondary" type="submit">コードで参加</button></form>
+      <p id="groupMessage" class="feature-message" role="status"></p>
+      <div id="groupList" class="feature-list"></div>
+    </section>
+
+    <section id="newsPanel" class="feature-panel tab-panel">
+      <h2>しばコレからのお知らせ</h2>
+      <p>イベントや新しいスポット情報を掲載します。</p>
+      <div id="announcementList" class="feature-list"><div class="feature-empty">読み込み中...</div></div>
+    </section>
+  </main>
+  <script type="module" src="community.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

@@ -16,7 +16,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="debug">GPS取得待機中...</div>
-<div id="back"><button onclick="location.href='index.html'">← ホーム</button></div>
+<div id="back"><button type="button" onclick="location.href='index.html'">← ホーム</button></div>
 
 <a-scene id="scene" vr-mode-ui="enabled:false" embedded renderer="antialias:true;colorManagement:true;logarithmicDepthBuffer:true" arjs="sourceType:webcam;gpsMinDistance:5;gpsTimeInterval:1000;debugUIEnabled:false;">
 <a-camera gps-camera rotation-reader camera="far:500;near:0.5"></a-camera>
@@ -45,6 +45,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 </a-scene>
 
 <script src="collection-data.js"></script>
+<script src="user-features.js"></script>
 <script src="collection-tracker.js"></script>
 <script>
 const debug=document.getElementById("debug");

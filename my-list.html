@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>マイリスト | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
+</head>
+<body class="shibakore-page">
+  <header class="page-header">
+    <a class="back-button" href="index.html" aria-label="ホームへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>マイリスト</h1>
+    <p>お気に入りと訪問記録</p>
+  </header>
+  <main class="feature-page">
+    <div class="tab-bar" role="tablist">
+      <button class="active" type="button" data-tab="favorites">❤️ お気に入り</button>
+      <button type="button" data-tab="history">📍 訪問履歴</button>
+    </div>
+    <section id="favoritesPanel" class="feature-panel tab-panel active">
+      <h2>行きたいスポット</h2>
+      <p>スポット詳細のハートから登録できます。</p>
+      <div id="favoritesList" class="feature-list"></div>
+    </section>
+    <section id="historyPanel" class="feature-panel tab-panel">
+      <h2>訪れたスポット</h2>
+      <p>スポット付近に到着すると自動で記録されます。</p>
+      <div id="historyList" class="feature-list"></div>
+    </section>
+  </main>
+  <script type="module" src="firebase-service.js"></script>
+  <script src="collection-data.js"></script>
+  <script src="user-features.js"></script>
+  <script src="my-list.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

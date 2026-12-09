@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>オンラインクイズ | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
+</head>
+<body class="shibakore-page">
+  <header class="page-header">
+    <a class="back-button" href="game.html" aria-label="クイズへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>オンラインクイズ</h1>
+    <p>ルームコードでリアルタイム対戦</p>
+  </header>
+  <main class="feature-page">
+    <section id="roomEntry" class="feature-panel">
+      <h2>ルームに参加</h2>
+      <p>利用にはマイページでのログインが必要です。</p>
+      <div class="feature-actions"><button id="createRoomButton" class="feature-button" type="button">新しいルームを作る</button></div>
+      <form id="joinRoomForm" class="feature-form"><label>6文字のルームコード<input id="roomCodeInput" type="text" maxlength="6" autocomplete="off" placeholder="ABC123"></label><button class="feature-button secondary" type="submit">ルームに参加</button></form>
+      <p id="entryMessage" class="feature-message" role="status"></p>
+    </section>
+
+    <section id="roomPanel" class="feature-panel" hidden>
+      <h2>対戦ルーム</h2>
+      <div id="roomCode" class="room-code"></div>
+      <p id="roomStatus" class="feature-note">参加者を待っています。</p>
+      <div id="playerList" class="player-grid"></div>
+      <div id="hostLobbyActions" class="feature-actions"><button id="startQuizButton" class="feature-button" type="button">クイズ開始</button></div>
+      <div class="feature-actions"><button id="copyRoomCodeButton" class="feature-button secondary" type="button">ルームコードをコピー</button><button id="leaveRoomButton" class="feature-button danger" type="button">退出する</button></div>
+    </section>
+
+    <section id="questionPanel" class="feature-panel" hidden>
+      <div class="online-question"><small id="questionNumber">第1問</small><h2 id="questionText">問題を読み込んでいます</h2></div>
+      <div id="answerGrid" class="answer-grid"></div>
+      <p id="answerMessage" class="feature-message" role="status"></p>
+      <div id="hostQuizActions" class="feature-actions" hidden><button id="revealButton" class="feature-button" type="button">答えを見る</button><button id="nextButton" class="feature-button secondary" type="button" hidden>次の問題</button></div>
+    </section>
+  </main>
+  <script type="module" src="online-quiz.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>管理ページ | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
+</head>
+<body class="shibakore-page">
+  <header class="page-header"><a class="back-button" href="settings.html" aria-label="設定へ戻る">‹</a><p class="app-name">しばコレ</p><h1>管理ページ</h1><p>お知らせ・スポット・クイズ・投稿を管理</p></header>
+  <main class="feature-page">
+    <section id="adminGate" class="feature-panel"><h2>管理者確認</h2><p id="adminGateMessage">ログイン状態を確認しています...</p><div id="adminUid" class="room-code uid-code" hidden></div></section>
+    <div id="adminContent" class="admin-grid" hidden>
+      <section class="admin-card"><h2>📢 お知らせを追加</h2><form id="announcementForm" class="feature-form"><label>タイトル<input id="announcementTitle" type="text" maxlength="80" required></label><label>種類<select id="announcementLevel"><option value="info">通常</option><option value="event">イベント</option><option value="important">重要</option></select></label><label>本文<textarea id="announcementBody" maxlength="1000" required></textarea></label><button class="feature-button" type="submit">公開する</button></form><p id="announcementAdminMessage" class="feature-message"></p><div id="adminAnnouncements" class="feature-list"></div></section>
+      <section class="admin-card"><h2>📍 スポットを追加</h2><form id="spotAdminForm" class="feature-form"><label>スポット名<input id="adminSpotName" type="text" required></label><div class="inline-fields"><label>緯度<input id="adminSpotLat" type="number" step="any" required></label><label>経度<input id="adminSpotLng" type="number" step="any" required></label></div><div class="inline-fields"><label>カテゴリー<input id="adminSpotCategory" type="text" value="観光"></label><label>アイコン<input id="adminSpotIcon" type="text" value="📍"></label></div><label>説明<textarea id="adminSpotDescription" required></textarea></label><label><input id="adminSpotPublished" type="checkbox" checked> 公開する</label><button class="feature-button" type="submit">スポットを保存</button></form><p id="spotAdminMessage" class="feature-message"></p><div id="adminSpotList" class="feature-list"></div></section>
+      <section class="admin-card"><h2>💡 クイズを追加</h2><form id="quizAdminForm" class="feature-form"><label>問題文<textarea id="adminQuizQuestion" required></textarea></label><label>選択肢1<input class="quiz-choice" type="text" required></label><label>選択肢2<input class="quiz-choice" type="text" required></label><label>選択肢3<input class="quiz-choice" type="text" required></label><label>選択肢4<input class="quiz-choice" type="text" required></label><label>正解<select id="adminQuizAnswer"><option value="0">選択肢1</option><option value="1">選択肢2</option><option value="2">選択肢3</option><option value="3">選択肢4</option></select></label><label><input id="adminQuizPublished" type="checkbox" checked> 公開する</label><button class="feature-button" type="submit">クイズを保存</button></form><p id="quizAdminMessage" class="feature-message"></p><div id="adminQuizList" class="feature-list"></div></section>
+      <section class="admin-card"><h2>📝 口コミ管理</h2><p class="feature-note">不適切な口コミを非表示または削除できます。</p><div id="adminReviewList" class="feature-list"></div></section>
+    </div>
+  </main>
+  <script type="module" src="admin.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

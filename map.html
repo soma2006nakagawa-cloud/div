@@ -18,7 +18,7 @@
     </header>
 
     <main class="map-page">
-        <div id="categories" aria-label="スポットのカテゴリ">
+        <div id="categories" role="group" aria-label="スポットのカテゴリ">
             <button class="category-btn active" type="button" data-category="all">すべて</button>
             <button class="category-btn" type="button" data-category="観光">🏯 観光</button>
             <button class="category-btn" type="button" data-category="グルメ">🍴 グルメ</button>
@@ -29,7 +29,7 @@
         <div id="info" aria-live="polite">地図上のピンをタップしてください。</div>
 
         <div class="map-stage">
-            <div id="map" aria-label="新発田観光マップ"></div>
+            <div id="map" role="application" aria-label="新発田観光マップ"></div>
             <button id="compassButton" type="button" aria-label="コンパスモードを切り替える" aria-pressed="false">🧭</button>
             <button id="locationButton" type="button" aria-label="現在地を表示する">◎</button>
         </div>
@@ -38,8 +38,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://raruto.github.io/leaflet-rotate/dist/leaflet-rotate-src.js"></script>
     <script src="collection-data.js"></script>
+    <script src="user-features.js"></script>
     <script src="collection-tracker.js"></script>
     <script src="map.js"></script>
+    <script type="module" src="managed-content.js"></script>
     <script src="app-ui.js"></script>
 </body>
 </html>

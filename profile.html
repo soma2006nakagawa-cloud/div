@@ -6,6 +6,7 @@
   <title>マイページ | しばコレ</title>
   <link rel="stylesheet" href="profile.css">
   <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
 </head>
 <body class="shibakore-page">
   <div class="phone">
@@ -20,7 +21,7 @@
       <section class="account-card" aria-labelledby="accountHeading">
         <div class="account-user">
           <div id="accountAvatar" class="account-avatar" aria-hidden="true">👤</div>
-          <img id="accountPhoto" class="account-photo" alt="" hidden>
+          <img id="accountPhoto" class="account-photo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden>
           <div>
             <span id="accountHeading">しばコレアカウント</span>
             <h2 id="accountName">未ログイン</h2>
@@ -33,6 +34,18 @@
           <button id="guestLoginButton" class="guest-login" type="button">ゲストで利用</button>
           <button id="logoutButton" class="logout-button" type="button" hidden>ログアウト</button>
         </div>
+      </section>
+
+      <section class="feature-panel profile-edit-card">
+        <h2>プロフィール編集</h2>
+        <p>ランキングやフレンド画面に表示する内容です。メールアドレスは公開されません。</p>
+        <form id="profileEditForm" class="feature-form">
+          <label>ニックネーム<input id="profileNickname" type="text" maxlength="24" placeholder="しばコレユーザー"></label>
+          <label>ひとこと<textarea id="profileBio" maxlength="100" placeholder="新発田の好きなところなど"></textarea></label>
+          <label>アイコン<select id="profileAvatar"><option>👤</option><option>🚶</option><option>🏯</option><option>🌸</option><option>🦊</option><option>🍶</option><option>🚂</option><option>📷</option></select></label>
+          <button class="feature-button" type="submit">プロフィールを保存</button>
+        </form>
+        <p id="profileEditMessage" class="feature-message" role="status"></p>
       </section>
 
       <section class="hero-card">
@@ -65,6 +78,9 @@
 
       <section class="quick-links">
         <h2>次にすること</h2>
+        <a href="my-list.html">❤️ お気に入り・訪問履歴を見る <span>›</span></a>
+        <a href="missions.html">🎯 デイリーミッション <span>›</span></a>
+        <a href="community.html">👥 コミュニティを見る <span>›</span></a>
         <a href="map.html">🗺️ マップで次のスポットを探す <span>›</span></a>
         <a href="recommend.html">🧭 おすすめスポットを探す <span>›</span></a>
         <a href="ar-tourism.html">📷 観光ARを起動する <span>›</span></a>

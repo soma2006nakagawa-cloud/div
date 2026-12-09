@@ -19,12 +19,14 @@
 
     <main class="game-page">
         <div id="totalScore">現在の得点：0点</div>
-        <div id="map" aria-label="ランドマーククイズマップ"></div>
+        <div id="map" role="application" aria-label="ランドマーククイズマップ"></div>
         <div id="coords" aria-live="polite">現在地を取得中...</div>
         <div id="result" aria-live="polite">現在地を取得中...</div>
         <div class="game-links">
             <a class="achievement-link" href="achievements.html">🏆 実績・称号を見る</a>
             <a class="achievement-link" href="stamp-rally.html">🔖 スタンプラリーを見る</a>
+            <a class="achievement-link" href="online-quiz.html">⚡ オンラインクイズ</a>
+            <a class="achievement-link" href="custom-quiz.html">🆕 追加クイズ</a>
         </div>
         <button id="resetButton" type="button" onclick="resetGame()">得点・回答履歴をリセット</button>
     </main>
@@ -32,6 +34,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script type="module" src="firebase-service.js"></script>
     <script src="collection-data.js"></script>
+    <script src="user-features.js"></script>
     <script src="collection-tracker.js"></script>
     <script src="game.js"></script>
     <script src="app-ui.js"></script>
