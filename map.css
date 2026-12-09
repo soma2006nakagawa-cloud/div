@@ -207,6 +207,13 @@ header h1 {
     color: #777;
     font-size: 12px;
 }
+.popup-description {
+    margin-top: 7px;
+    color: #4f5b50;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: left;
+}
 .popup-button {
     width: 100%;
     margin-top: 12px;
