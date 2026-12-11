@@ -241,19 +241,15 @@ function publicStats(progress){
   };
   const objectLength=key=>Object.keys(normalizeObject(parseJson(progress[key],{}))).length;
   const score=Number(progress.totalScore)||0;
-  const levels=[
-    [4250,"新発田観光名人"],
-    [3000,"しばコレマスター"],
-    [1500,"新発田探検家"],
-    [500,"街歩き見習い"],
-    [0,"新発田ビギナー"]
-  ];
+  const levels=(window.ShibakoreData?.titles?.()||[])
+    .slice()
+    .sort((first,second)=>second.points-first.points);
   return {
     score,
     collectionCount:arrayLength("unlockedCollection"),
     quizCount:arrayLength("answeredSpots"),
     stampCount:objectLength("collectedStamps"),
-    title:levels.find(([points])=>score>=points)?.[1]||"新発田ビギナー"
+    title:levels.find(level=>score>=level.points)?.name||levels.at(-1)?.name||"しばコレユーザー"
   };
 }
 

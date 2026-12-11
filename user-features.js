@@ -6,12 +6,7 @@
   const VISIT_COOLDOWN=6*60*60*1000;
   const VISIT_WRITE_THROTTLE=15*60*1000;
 
-  const missionDefinitions=[
-    {id:"visit_one",icon:"📍",name:"街へ出かけよう",description:"スポットを1か所訪問",target:1,type:"visits",reward:100},
-    {id:"favorite_one",icon:"❤️",name:"行きたい場所",description:"新しいスポットをお気に入り登録",target:1,type:"favorites",reward:50},
-    {id:"view_three",icon:"📖",name:"まちを知ろう",description:"スポット詳細を3か所見る",target:3,type:"views",reward:60},
-    {id:"quiz_one",icon:"💡",name:"今日の腕試し",description:"クイズを1問完了",target:1,type:"quizzes",reward:100}
-  ];
+  const missionDefinitions = window.ShibakoreData.missions();
 
   function readJson(key,fallback){
     try{return JSON.parse(localStorage.getItem(key))??fallback}catch(error){return fallback}

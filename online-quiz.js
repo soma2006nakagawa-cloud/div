@@ -1,17 +1,6 @@
 import cloud from "./firebase-features.js";
 
-const questions=[
-  {text:"三階櫓に3匹の鯱が載っている新発田の名所は？",choices:["清水園","蔵春閣","新発田城","諏訪神社"],answer:2},
-  {text:"東公園に保存されている乗り物は？",choices:["路面電車","蒸気機関車","飛行機","船"],answer:1},
-  {text:"蔵春閣を建てた新発田出身の実業家は？",choices:["渋沢栄一","岩崎弥太郎","前島密","大倉喜八郎"],answer:3},
-  {text:"新発田駅の現在の駅舎がイメージしている建物は？",choices:["蔵春閣","新発田城","市役所","歴史図書館"],answer:1},
-  {text:"王紋酒造で受け継がれている文化は？",choices:["染物","和菓子作り","日本酒造り","陶芸"],answer:2},
-  {text:"新発田市の市街地を巡るときに便利なアプリ内機能は？",choices:["電卓","動画編集","音楽再生","ナビ付きマップ"],answer:3},
-  {text:"スポットに近づくと解放される機能は？",choices:["天気予報","しばコレ図鑑","通販","家計簿"],answer:1},
-  {text:"新発田の観光モデルを現地で見られる機能は？",choices:["避難所検索","設定","観光AR","バックアップ"],answer:2},
-  {text:"イクネスしばたにある代表的な施設は？",choices:["水族館","空港","野球場","図書館"],answer:3},
-  {text:"しばコレの街歩きで集められるものは？",choices:["株券","スタンプ","切符だけ","暗号資産"],answer:1}
-];
+const questions = window.ShibakoreData.onlineQuiz().map(item => ({text:item.question,choices:item.choices,answer:item.answerIndex}));
 
 const entry=document.getElementById("roomEntry");
 const roomPanel=document.getElementById("roomPanel");

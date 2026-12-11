@@ -1,13 +1,6 @@
-const titleLevels=[
-  {name:"新発田ビギナー",points:0},
-  {name:"街歩き見習い",points:500},
-  {name:"新発田探検家",points:1500},
-  {name:"しばコレマスター",points:3000},
-  {name:"新発田観光名人",points:4250}
-];
-
-const normalQuizSpots=["新発田城跡","清水園","蔵春閣","東公園のSL","諏訪神社","新発田市役所","王紋酒造","五十公野公園","五十公野森林館","カルチャーセンター","新発田駅","あやめの湯","イクネスしばた","市民文化会館","新発田歴史図書館","旧新発田市役所","新潟職能短大","菊水","ボン・タケダ"];
-const rareQuizSpots=["藤倉メンチカツや","いっぷく","文化洋食ino","やすけカレー","お食事処 蒲城","コーヒーマリーナ 煉瓦屋","パーラーやお屋"];
+const titleLevels=window.ShibakoreData.titles();
+const normalQuizSpots=window.ShibakoreData.quizSpotNames("normal");
+const rareQuizSpots=window.ShibakoreData.quizSpotNames("rare");
 
 function readArray(key){
   try{const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:[]}
@@ -26,25 +19,34 @@ const totalScore=Number(localStorage.getItem("totalScore"))||0;
 const answeredSpots=readArray("answeredSpots");
 const visitedSpots=readArray("unlockedCollection");
 const collectedStamps=readStampIds();
-const collectionTotal=(window.COLLECTION_SPOTS||[]).length||21;
+const collectionTotal=window.ShibakoreData.collectionSpots().length;
 const normalAnswered=normalQuizSpots.filter(name=>answeredSpots.includes(name)).length;
 const rareAnswered=rareQuizSpots.filter(name=>answeredSpots.includes(name)).length;
 
-const achievements=[
-  {id:"first_visit",icon:"📍",name:"はじめの一歩",description:"初めて観光スポットを訪れる",done:visitedSpots.length>=1},
-  {id:"visit_three",icon:"🗺️",name:"街歩き入門",description:"図鑑を3件解放する",done:visitedSpots.length>=3},
-  {id:"visit_all",icon:"📖",name:"図鑑コンプリート",description:`現在の図鑑${collectionTotal}件をすべて解放する`,done:visitedSpots.length>=collectionTotal},
-  {id:"first_stamp",icon:"🔖",name:"最初のスタンプ",description:"初めてスタンプを獲得する",done:collectedStamps.length>=1},
-  {id:"stamp_all",icon:"🎉",name:"スタンプラリー制覇",description:`現在のスタンプ${collectionTotal}個をすべて集める`,done:collectedStamps.length>=collectionTotal},
-  {id:"first_quiz",icon:"💡",name:"初クイズ",description:"初めてランドマーククイズを完了する",done:answeredSpots.length>=1},
-  {id:"quiz_five",icon:"⭕",name:"クイズ好き",description:"5地点のクイズを完了する",done:answeredSpots.length>=5},
-  {id:"normal_quiz_all",icon:"🎓",name:"新発田クイズ王",description:`通常${normalQuizSpots.length}地点のクイズをすべて完了する`,done:normalAnswered>=normalQuizSpots.length},
-  {id:"first_rare",icon:"⭐",name:"激レア発見",description:"激レアスポットのクイズを1件完了する",done:rareAnswered>=1},
-  {id:"score_500",icon:"🥉",name:"500ポイント達成",description:"合計500ポイントを獲得する",done:totalScore>=500},
-  {id:"score_1500",icon:"🥈",name:"1500ポイント達成",description:"合計1500ポイントを獲得する",done:totalScore>=1500},
-  {id:"score_3000",icon:"🥇",name:"3000ポイント達成",description:"合計3000ポイントを獲得する",done:totalScore>=3000},
-  {id:"score_4250",icon:"🏆",name:"しばコレ制覇",description:"合計4250ポイントを獲得する",done:totalScore>=4250}
-];
+const achievementMetrics={
+  visited:visitedSpots.length,
+  stamps:collectedStamps.length,
+  answered:answeredSpots.length,
+  normalAnswered,
+  rareAnswered,
+  score:totalScore
+};
+const achievementTargets={
+  collectionTotal,
+  normalQuizTotal:normalQuizSpots.length
+};
+const achievements=window.ShibakoreData.achievements().map(item=>{
+  const target=typeof item.target==="number"
+    ? item.target
+    : achievementTargets[item.target]||0;
+  return {
+    ...item,
+    description:String(item.description||"")
+      .replaceAll("{collectionTotal}",String(collectionTotal))
+      .replaceAll("{normalQuizTotal}",String(normalQuizSpots.length)),
+    done:(achievementMetrics[item.metric]||0)>=target
+  };
+});
 
 let saved={};
 try{saved=JSON.parse(localStorage.getItem("unlockedAchievements"))||{}}

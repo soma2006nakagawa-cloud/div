@@ -1,5 +1,5 @@
 let map;
-let shelters=[];
+let shelters=window.ShibakoreData.shelters();
 let currentLat;
 let currentLng;
 let currentMarker;
@@ -127,16 +127,8 @@ function getLocation(){
   },{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 }
 
-fetch("data.json")
-  .then(response=>{
-    if(!response.ok)throw new Error("data.jsonが見つかりません");
-    return response.json();
-  })
-  .then(data=>{
-    shelters=data.shelters||[];
-    if(!shelters.length)throw new Error("避難所データがありません");
-    getLocation();
-  })
-  .catch(error=>{
-    nearestInfo.innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;
-  });
+if(shelters.length){
+  getLocation();
+}else{
+  nearestInfo.innerHTML='<p class="error">避難所データがありません</p>';
+}

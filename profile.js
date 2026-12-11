@@ -1,10 +1,4 @@
-const titleLevels=[
-  {name:"新発田ビギナー",points:0},
-  {name:"街歩き見習い",points:500},
-  {name:"新発田探検家",points:1500},
-  {name:"しばコレマスター",points:3000},
-  {name:"新発田観光名人",points:4250}
-];
+const titleLevels=window.ShibakoreData.titles();
 
 function readArray(key){
   try{const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:[]}
@@ -24,32 +18,31 @@ function stampCount(){
 function percent(value,total){return total?Math.min(100,Math.round(value/total*100)):0}
 
 const totalScore=Number(localStorage.getItem("totalScore"))||0;
-const collectionTotal=(window.COLLECTION_SPOTS||[]).length||21;
+const collectionTotal=window.ShibakoreData.collectionSpots().length;
 const unlockedCollection=readArray("unlockedCollection").length;
 const stamps=stampCount();
 const answeredSpots=readArray("answeredSpots");
 const quizzes=answeredSpots.length;
-const achievementTotal=13;
+const achievementDefinitions=window.ShibakoreData.achievements();
+const achievementTotal=achievementDefinitions.length;
 
-const normalQuizSpots=["新発田城跡","清水園","蔵春閣","東公園のSL","諏訪神社","新発田市役所","王紋酒造","五十公野公園","五十公野森林館","カルチャーセンター","新発田駅","あやめの湯","イクネスしばた","市民文化会館","新発田歴史図書館","旧新発田市役所","新潟職能短大","菊水","ボン・タケダ"];
-const rareQuizSpots=["藤倉メンチカツや","いっぷく","文化洋食ino","やすけカレー","お食事処 蒲城","コーヒーマリーナ 煉瓦屋","パーラーやお屋"];
+const normalQuizSpots=window.ShibakoreData.quizSpotNames("normal");
+const rareQuizSpots=window.ShibakoreData.quizSpotNames("rare");
 const normalAnswered=normalQuizSpots.filter(name=>answeredSpots.includes(name)).length;
 const rareAnswered=rareQuizSpots.filter(name=>answeredSpots.includes(name)).length;
-const unlockedAchievements=[
-  unlockedCollection>=1,
-  unlockedCollection>=3,
-  unlockedCollection>=collectionTotal,
-  stamps>=1,
-  stamps>=collectionTotal,
-  quizzes>=1,
-  quizzes>=5,
-  normalAnswered>=normalQuizSpots.length,
-  rareAnswered>=1,
-  totalScore>=500,
-  totalScore>=1500,
-  totalScore>=3000,
-  totalScore>=4250
-].filter(Boolean).length;
+const achievementMetrics={
+  visited:unlockedCollection,
+  stamps,
+  answered:quizzes,
+  normalAnswered,
+  rareAnswered,
+  score:totalScore
+};
+const achievementTargets={collectionTotal,normalQuizTotal:normalQuizSpots.length};
+const unlockedAchievements=achievementDefinitions.filter(item=>{
+  const target=typeof item.target==="number"?item.target:achievementTargets[item.target]||0;
+  return (achievementMetrics[item.metric]||0)>=target;
+}).length;
 
 let currentTitle=titleLevels[0],nextTitle=null;
 titleLevels.forEach(level=>{

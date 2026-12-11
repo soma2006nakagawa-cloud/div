@@ -40,13 +40,8 @@ function stampCount(){
   }catch(error){return 0}
 }
 
-const levels=[
-  {name:"新発田ビギナー",points:0},
-  {name:"街歩き見習い",points:500},
-  {name:"新発田探検家",points:1500},
-  {name:"しばコレマスター",points:3000},
-  {name:"新発田観光名人",points:4250}
-];
+const levels=window.ShibakoreData.titles();
+const collectionTotal=window.ShibakoreData.collectionSpots().length;
 const points=Number(localStorage.getItem("totalScore"))||0;
 const collection=readArray("unlockedCollection").length;
 const quizzes=readArray("answeredSpots").length;
@@ -58,6 +53,6 @@ const progress=next?Math.max(0,Math.min(100,(points-current.points)/(next.points
 document.getElementById("homeTitle").textContent=current.name;
 document.getElementById("homePoints").textContent=`${points.toLocaleString()} pt`;
 document.getElementById("homeProgress").style.width=`${progress}%`;
-document.getElementById("homeCollection").textContent=`${Math.min(collection,21)}/21`;
-document.getElementById("homeStamps").textContent=`${Math.min(stamps,21)}/21`;
+document.getElementById("homeCollection").textContent=`${Math.min(collection,collectionTotal)}/${collectionTotal}`;
+document.getElementById("homeStamps").textContent=`${Math.min(stamps,collectionTotal)}/${collectionTotal}`;
 document.getElementById("homeQuizzes").textContent=quizzes;
