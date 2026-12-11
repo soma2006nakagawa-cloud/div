@@ -22,39 +22,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Yu Gothic
   <a-camera gps-camera rotation-reader camera="far:500;near:0.5"></a-camera>
 </a-scene>
 
+<script src="data-loader.js"></script>
 <script>
 const ACTIVE_RADIUS=300;
 const MODEL_GAP=12;
 const DISPLAY_HEIGHT=2;
 
-const testAreas=[
-  {id:"college",name:"職能短大",lat:37.955482,lng:139.338409},
-  {id:"uoroku-midori",name:"ウオロク緑店",lat:37.95615497972688,lng:139.33351331568522}
-];
+const testAreas=window.ShibakoreData.arTest().areas;
 
-const testModels=[
-  {id:"castle",name:"新発田城",model:"shibata_jyo.glb"},
-  {id:"zousyunkaku",name:"蔵春閣",model:"Zousyunkaku.glb"},
-  {id:"sl",name:"東公園のSL",model:"SL.glb"},
-  {id:"oumon",name:"王紋酒造",model:"Oumon.glb"},
-  {id:"station",name:"新発田駅",model:"shibata_station.glb"},
-  {id:"menchi",name:"藤倉メンチカツや",model:"Menchikatsu.glb"},
-  {id:"hellotore",name:"ハロトレくん",model:"hellotore_kun.glb"},
-  {id:"ayamenoyu",name:"あやめの湯",model:"ayamenoyu.glb"},
-  {id:"ikunesu",name:"イクネスしばた",model:"ikunesu_shibata_building.glb"},
-  {id:"culture-center",name:"カルチャーセンター",model:"culture_center.glb"},
-  {id:"parlor-yaoya",name:"パーラーやお家",model:"parlor_yaoya.glb"},
-  {id:"bontakeda",name:"ボン・タケダ",model:"bontakeda_shibata.glb"},
-  {id:"ino",name:"文化洋食ino",model:"ino.glb"},
-  {id:"yasuke",name:"やすけカレー",model:"yasuke.glb"},
-  {id:"kamajo",name:"レストラン蒲城",model:"restaurant_kamajo.glb"},
-  {id:"kikusui",name:"菊水",model:"kikusui_funaguchi_final.glb"},
-  {id:"ijimino",name:"五十公野公園",model:"ijimino_park.glb"},
-  {id:"fukiyakoji",name:"蕗谷虹児記念館",model:"fukiyakoji.glb"},
-  {id:"suwa",name:"諏訪神社",model:"shibata_suwa_shrine_gate.glb"},
-  {id:"rengaya",name:"コーヒーマリーナ煉瓦屋",model:"rengaya.glb"},
-  {id:"history-library",name:"新発田歴史図書館",model:"history_library.glb"}
-];
+const testModels=window.ShibakoreData.arTest().models;
 
 const debug=document.getElementById("debug");
 const scene=document.getElementById("scene");
@@ -128,14 +104,14 @@ navigator.geolocation.watchPosition(position=>{
   const loading=[...states.values()].filter(state=>state==="読込中").length;
   const collegeDistance=areaDistances.find(item=>item.area.id==="college").distance;
   const uorokuDistance=areaDistances.find(item=>item.area.id==="uoroku-midori").distance;
-  debug.textContent=`全21モデル表示テスト
+  debug.textContent=`全${testModels.length}モデル表示テスト
 現在位置：${lat.toFixed(8)}, ${lng.toFixed(8)}
 GPS精度：${accuracy.toFixed(1)}m
 職能短大まで：約${collegeDistance.toFixed(1)}m
 ウオロク緑店まで：約${uorokuDistance.toFixed(1)}m
 
 ${nearest.distance<=ACTIVE_RADIUS
-  ? `${nearest.area.name}を中心に12m間隔で配置\n表示中：${loaded}／21　読込中：${loading}　失敗：${failed}`
+  ? `${nearest.area.name}を中心に12m間隔で配置\n表示中：${loaded}／${testModels.length}　読込中：${loading}　失敗：${failed}`
   : "どちらかの地点から300m以内に入ると、全モデルを表示します"}`;
 },error=>{
   debug.textContent=`位置情報エラー\n${error.message}`;

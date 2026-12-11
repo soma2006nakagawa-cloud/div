@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>全データをMariaDB用SQLへ変換 | しばコレ</title>
+  <link rel="stylesheet" href="json-to-mariadb.css">
+</head>
+<body>
+  <header class="hero">
+    <a class="back-link" href="admin.html" aria-label="管理ページへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>JSON → MariaDB</h1>
+    <p class="lead">しばコレの固定データ一式を、MariaDBへ取り込めるSQLファイルに変換します。</p>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="step">1</div>
+      <div class="card-body">
+        <h2>JSONを読み込む</h2>
+        <p class="hint">通常は「現在のapp-data.json」を押せば大丈夫です。別のJSONを選んで変換することもできます。</p>
+
+        <label class="drop-zone" id="dropZone" for="jsonFile">
+          <span class="drop-icon">📦</span>
+          <strong>app-data.jsonを選択</strong>
+          <span>または、ここへドラッグ＆ドロップ</span>
+          <input id="jsonFile" type="file" accept=".json,application/json">
+        </label>
+
+        <button class="button secondary" type="button" id="loadDefault">現在の app-data.json を読み込む</button>
+        <p class="file-status" id="fileStatus" aria-live="polite">まだJSONを読み込んでいません。</p>
+      </div>
+    </section>
+
+    <section class="card" id="previewCard" hidden>
+      <div class="step">2</div>
+      <div class="card-body">
+        <h2>含まれるデータを確認</h2>
+        <div class="summary" id="summary"></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>データの種類</th><th>件数</th><th>MariaDBの主な保存先</th></tr></thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+        <p class="preview-note">ログイン情報、ユーザー進捗、Firebase上の投稿は固定データではないため、このJSONとSQLには含めません。</p>
+      </div>
+    </section>
+
+    <section class="card" id="downloadCard" hidden>
+      <div class="step">3</div>
+      <div class="card-body">
+        <h2>SQLをダウンロード</h2>
+        <p class="hint">同じIDは更新されます。JSONにない既存ユーザー・進捗・スポットは一括削除しません。</p>
+        <label class="filename-label" for="outputName">ダウンロードするファイル名</label>
+        <input class="filename-input" id="outputName" type="text" value="shibakore_all_data.sql">
+        <button class="button primary" type="button" id="downloadSql">MariaDB用SQLをダウンロード</button>
+        <details>
+          <summary>生成したSQLを画面で確認</summary>
+          <textarea id="sqlPreview" readonly spellcheck="false"></textarea>
+        </details>
+      </div>
+    </section>
+
+    <section class="notice">
+      <h2>拡張子だけの書き換えではありません</h2>
+      <p>JSONの項目を検査し、16種類のMariaDBテーブル作成とデータ追加・更新のSQL文に変換します。このページはブラウザ内だけで動き、MariaDBへ直接接続しません。</p>
+    </section>
+  </main>
+
+  <script src="json-to-mariadb-core.js"></script>
+  <script src="json-to-mariadb.js"></script>
+</body>
+</html>
