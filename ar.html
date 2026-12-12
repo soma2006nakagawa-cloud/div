@@ -2,65 +2,50 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>AR避難所モード | しばコレ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#b92f39">
+<title>避難所AR | しばコレ</title>
+<link rel="stylesheet" href="ar-evacuation.css">
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-<script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar-nft.js"></script>
-<style>
-body{margin:0;overflow:hidden;font-family:sans-serif}
-#debug{position:fixed;top:10px;left:10px;max-width:70vw;background:rgba(0,0,0,.75);color:#00ff00;padding:10px;z-index:9999;white-space:pre-line;font-size:14px;border-radius:8px}
-#back{position:fixed;top:10px;right:10px;z-index:9999}
-#back button{padding:10px 16px;font-size:16px;border:none;border-radius:8px;background:#1976d2;color:white}
-video,canvas{position:fixed!important;top:0!important;left:-5vw!important;width:110vw!important;height:100vh!important;object-fit:cover!important}
-.a-enter-vr,.a-enter-ar{display:none!important}
-</style>
-<link rel="stylesheet" href="ar-ui.css">
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar-nft.js"></script>
 </head>
 <body>
-<div id="debug">GPS取得待機中...</div>
-<div id="back"><button type="button" onclick="location.href='evacuation.html'">← 避難所へ</button></div>
-<a-scene id="scene" vr-mode-ui="enabled:false" embedded renderer="antialias:true;alpha:true;colorManagement:true;logarithmicDepthBuffer:true" arjs="sourceType:webcam;sourceWidth:1280;sourceHeight:720;displayWidth:1280;displayHeight:720;gpsMinDistance:5;gpsTimeInterval:1000;">
-  <a-camera gps-camera rotation-reader camera="far:500;near:0.5"></a-camera>
+<a-scene
+  id="arScene"
+  embedded
+  loading-screen="enabled:false"
+  vr-mode-ui="enabled:false"
+  device-orientation-permission-ui="enabled:false"
+  renderer="antialias:true;alpha:true;colorManagement:true;logarithmicDepthBuffer:true"
+  arjs="sourceType:webcam;debugUIEnabled:false;videoTexture:true;gpsMinDistance:5;gpsTimeInterval:1000">
+  <a-camera id="arCamera" gps-camera="gpsMinDistance:5" rotation-reader camera="near:0.1;far:1000"></a-camera>
 </a-scene>
+
+<header class="ar-header" aria-label="避難所ARの状態">
+  <div class="ar-title-row">
+    <div>
+      <small>しばコレ</small>
+      <h1>避難所AR</h1>
+    </div>
+    <span id="gpsBadge" class="gps-badge is-waiting">GPS待機中</span>
+  </div>
+  <p id="arStatus" class="ar-status" role="status" aria-live="polite">現在地を取得しています…</p>
+  <div id="nearestCard" class="nearest-card" hidden>
+    <strong id="nearestName"></strong>
+    <span id="nearestDistance"></span>
+  </div>
+  <p id="shelterNotice" class="shelter-notice" hidden></p>
+</header>
+
+<div class="ar-guide" aria-hidden="true">
+  <span></span>
+  <p>300m以内の最寄り避難所を表示</p>
+</div>
+
+<a class="back-button" href="evacuation.html">← 避難所一覧</a>
+<p class="safety-note">災害時は自治体の最新情報も確認してください</p>
+
 <script src="data-loader.js"></script>
-<script>
-const shelters=window.ShibakoreData.shelters();
-const scene=document.getElementById("scene");
-const debug=document.getElementById("debug");
-
-shelters.forEach(shelter=>{
-  const entity=document.createElement("a-entity");
-  entity.setAttribute("gps-entity-place",`latitude:${shelter.lat};longitude:${shelter.lng};`);
-
-  const marker=document.createElement("a-box");
-  marker.setAttribute("position","0 10 0");
-  marker.setAttribute("color","red");
-  marker.setAttribute("scale","5 5 5");
-  marker.setAttribute("animation","property:rotation;to:0 360 0;loop:true;dur:5000");
-
-  const label=document.createElement("a-text");
-  label.setAttribute("value",shelter.name);
-  label.setAttribute("position","0 18 0");
-  label.setAttribute("align","center");
-  label.setAttribute("color","yellow");
-  label.setAttribute("scale","20 20 20");
-  label.setAttribute("look-at","[gps-camera]");
-
-  entity.append(marker,label);
-  scene.appendChild(entity);
-});
-
-navigator.geolocation.watchPosition(position=>{
-  debug.textContent=`現在位置
-緯度:${position.coords.latitude.toFixed(8)}
-経度:${position.coords.longitude.toFixed(8)}
-GPS精度:${position.coords.accuracy.toFixed(1)} m
-AR地点数:${shelters.length}件`;
-},error=>{
-  debug.textContent=`位置情報エラー
-${error.message}`;
-},{enableHighAccuracy:true,maximumAge:0,timeout:10000});
-</script>
-<script src="ar-ui.js"></script>
+<script src="ar-evacuation.js"></script>
 </body>
 </html>
