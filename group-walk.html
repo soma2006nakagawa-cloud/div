@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#4f9f38">
+  <title>グループ街歩き | しばコレ</title>
+  <link rel="stylesheet" href="app-ui.css">
+  <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="group-walk.css">
+</head>
+<body class="shibakore-page group-walk-page">
+  <header class="page-header group-walk-header">
+    <a class="back-button" href="community.html" aria-label="コミュニティへ戻る">‹</a>
+    <p class="app-name">しばコレ</p>
+    <h1>グループ街歩き</h1>
+    <p>仲間と一緒にスタンプを集めよう</p>
+  </header>
+
+  <main class="feature-page">
+    <section id="authPanel" class="feature-panel" hidden>
+      <div class="group-walk-empty"><span>🔐</span><h2>ログインが必要です</h2><p>ホームからGoogleまたはゲストでログインしてください。</p><a class="feature-button" href="index.html">ホームへ戻る</a></div>
+    </section>
+
+    <section id="loadingPanel" class="feature-panel">
+      <div class="group-walk-empty"><span class="walk-loader"></span><h2>グループを確認しています</h2><p>少しお待ちください。</p></div>
+    </section>
+
+    <section id="lobbyPanel" class="group-walk-lobby" hidden>
+      <div class="feature-panel group-create-panel">
+        <h2>グループを準備</h2>
+        <p>新しく作るか、友達から教えてもらった参加コードを入力します。</p>
+        <form id="createGroupForm" class="feature-form">
+          <label>グループ名<input id="groupName" type="text" maxlength="30" placeholder="例：新発田探検部" required></label>
+          <button class="feature-button" type="submit">グループを作る</button>
+        </form>
+        <form id="joinGroupForm" class="feature-form join-group-form">
+          <label>参加コード<input id="groupCode" type="text" maxlength="7" inputmode="text" autocomplete="off" placeholder="7文字のコード" required></label>
+          <button class="feature-button secondary" type="submit">コードで参加</button>
+        </form>
+        <p id="lobbyMessage" class="feature-message" role="status"></p>
+      </div>
+
+      <div class="feature-panel">
+        <h2>参加中のグループ</h2>
+        <p>街歩きを始めるグループを選んでください。</p>
+        <div id="myGroupList" class="feature-list"><div class="feature-empty">読み込み中...</div></div>
+      </div>
+    </section>
+
+    <section id="walkPanel" class="group-walk-content" hidden>
+      <div class="feature-panel walk-group-card">
+        <div class="walk-group-top">
+          <button id="backToGroups" class="walk-text-button" type="button">‹ グループ一覧</button>
+          <span id="walkStateBadge" class="badge blue">準備中</span>
+        </div>
+        <h2 id="activeGroupName">グループ</h2>
+        <p>参加コード</p>
+        <div id="activeJoinCode" class="room-code walk-room-code">-------</div>
+        <div class="feature-actions walk-code-actions">
+          <button id="copyJoinCode" class="feature-button secondary" type="button">コードをコピー</button>
+        </div>
+        <div id="memberList" class="walk-member-list"></div>
+      </div>
+
+      <section id="walkSetupPanel" class="feature-panel walk-setup-panel" hidden>
+        <div class="walk-section-heading"><div><small>GROUP OWNER</small><h2>コースを設定</h2></div><button id="closeWalkSetup" class="walk-close-button" type="button" aria-label="設定を閉じる">×</button></div>
+        <p>仲間と巡るスポットを選択します。開始すると全員の画面に同じコースが表示されます。</p>
+        <div class="walk-select-actions">
+          <button id="selectRecommended" type="button">おすすめ5件</button>
+          <button id="selectAllSpots" type="button">全部選択</button>
+          <button id="clearAllSpots" type="button">選択解除</button>
+        </div>
+        <form id="walkSetupForm" class="feature-form">
+          <div id="spotSelection" class="walk-spot-selection"></div>
+          <button id="startWalkButton" class="feature-button" type="submit">このコースで街歩きを開始</button>
+        </form>
+      </section>
+
+      <section id="walkWaitingPanel" class="feature-panel" hidden>
+        <div class="group-walk-empty"><span>🧭</span><h2>コース設定を待っています</h2><p>グループ作成者がスポットを選ぶと、ここに共有スタンプラリーが表示されます。</p></div>
+      </section>
+
+      <section id="activeWalkPanel" class="walk-active-layout" hidden>
+        <div class="feature-panel walk-progress-card">
+          <div class="walk-progress-head"><div><small>GROUP PROGRESS</small><h2 id="walkProgressCount">0 / 0</h2></div><strong id="walkProgressPercent">0%</strong></div>
+          <div class="walk-progress-track"><div id="walkProgressBar"></div></div>
+          <p id="walkProgressText">みんなで最初のスポットへ向かいましょう。</p>
+          <div id="walkCompleteMessage" class="walk-complete" hidden><span>🎉</span><strong>グループ達成！</strong><p>選んだスポットをすべて巡りました。</p></div>
+        </div>
+
+        <div class="feature-panel walk-location-card">
+          <div class="walk-location-icon">📍</div>
+          <div><h2>現在地からチェックイン</h2><p id="locationStatus">現在地を確認しています...</p></div>
+        </div>
+
+        <div class="feature-panel">
+          <div class="walk-section-heading"><div><small>SHARED STAMPS</small><h2>共有スタンプ</h2></div></div>
+          <p>誰か1人が現地でチェックインすると、グループ全員のスタンプになります。</p>
+          <div id="walkSpotList" class="walk-target-list"></div>
+        </div>
+
+        <div class="feature-panel">
+          <div class="walk-section-heading"><div><small>LIVE ACTIVITY</small><h2>みんなの活動</h2></div></div>
+          <div id="walkActivityList" class="walk-activity-list"></div>
+        </div>
+
+        <div id="ownerWalkControls" class="feature-panel walk-owner-controls" hidden>
+          <h2>作成者メニュー</h2>
+          <p>新しいコースを始めると、現在の進捗は履歴としてFirebaseに残ります。</p>
+          <div class="feature-actions">
+            <button id="openWalkSetup" class="feature-button" type="button">新しいコースを設定</button>
+            <button id="finishWalk" class="feature-button secondary" type="button">現在の街歩きを終了</button>
+          </div>
+        </div>
+      </section>
+
+      <p id="walkMessage" class="feature-message walk-page-message" role="status"></p>
+    </section>
+  </main>
+
+  <script src="data-loader.js"></script>
+  <script type="module" src="group-walk.js"></script>
+  <script src="app-ui.js"></script>
+</body>
+</html>

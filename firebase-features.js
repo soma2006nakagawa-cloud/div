@@ -177,6 +177,137 @@ async function leaveGroup(id){
   await updateDoc(reference,{memberIds:arrayRemove(user.uid),updatedAt:serverTimestamp()});
 }
 
+async function groupWithMembers(group){
+  if(!group)return null;
+  const members=(await Promise.all((group.memberIds||[]).slice(0,20).map(getPublicProfile)))
+    .filter(Boolean)
+    .sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
+  return {...group,members};
+}
+
+function watchGroup(id,callback,onError=console.error){
+  const user=currentUser();
+  const groupId=String(id||"").trim();
+  if(!groupId)throw new Error("グループを選択してください。");
+  let active=true;
+  const unsubscribe=onSnapshot(doc(db,"groups",groupId),async snapshot=>{
+    try{
+      if(!snapshot.exists()){
+        if(active)callback(null);
+        return;
+      }
+      const group=dataOf(snapshot);
+      if(!(group.memberIds||[]).includes(user.uid)){
+        throw new Error("このグループには参加していません。");
+      }
+      const value=await groupWithMembers(group);
+      if(active)callback(value);
+    }catch(error){if(active)onError(error)}
+  },error=>{if(active)onError(error)});
+  return ()=>{active=false;unsubscribe()};
+}
+
+function watchGroupWalkCheckins(groupId,walkId,callback,onError=console.error){
+  currentUser();
+  const safeGroupId=String(groupId||"").trim();
+  const safeWalkId=String(walkId||"").trim();
+  if(!safeGroupId||!safeWalkId){callback([]);return ()=>{}};
+  const reference=collection(db,"groups",safeGroupId,"walks",safeWalkId,"checkins");
+  return onSnapshot(reference,snapshot=>{
+    callback(snapshot.docs.map(dataOf).sort((a,b)=>timeValue(b.checkedAt)-timeValue(a.checkedAt)));
+  },onError);
+}
+
+async function startGroupWalk(groupId,spotIds){
+  const user=currentUser();
+  const reference=doc(db,"groups",String(groupId||"").trim());
+  const snapshot=await getDoc(reference);
+  if(!snapshot.exists())throw new Error("グループが見つかりませんでした。");
+  const group=snapshot.data();
+  if(group.ownerId!==user.uid)throw new Error("コースを設定できるのはグループ作成者だけです。");
+  const available=new Set((window.ShibakoreData?.collectionSpots?.()||[]).map(spot=>String(spot.id)));
+  const selected=[...new Set((spotIds||[]).map(value=>String(value)).filter(value=>available.has(value)))];
+  if(!selected.length)throw new Error("スポットを1件以上選択してください。");
+  if(selected.length>21)throw new Error("一度に選択できるスポットは21件までです。");
+  const walkId=`${Date.now().toString(36)}${randomCode(6)}`;
+  await updateDoc(reference,{
+    walkId,
+    walkStatus:"active",
+    walkSpotIds:selected,
+    walkStartedByUid:user.uid,
+    walkStartedByName:profileName(user),
+    walkStartedAt:serverTimestamp(),
+    walkFinishedAt:null,
+    updatedAt:serverTimestamp()
+  });
+  return walkId;
+}
+
+async function finishGroupWalk(groupId){
+  const user=currentUser();
+  const reference=doc(db,"groups",String(groupId||"").trim());
+  const snapshot=await getDoc(reference);
+  if(!snapshot.exists())throw new Error("グループが見つかりませんでした。");
+  if(snapshot.data().ownerId!==user.uid)throw new Error("終了できるのはグループ作成者だけです。");
+  await updateDoc(reference,{
+    walkStatus:"finished",
+    walkFinishedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  });
+}
+
+async function checkInGroupWalk(groupId,spot,distanceMeters){
+  const user=currentUser();
+  const safeGroupId=String(groupId||"").trim();
+  const spotId=String(spot?.id||"").trim();
+  if(!safeGroupId||!spotId)throw new Error("チェックイン先を確認できませんでした。");
+  const groupReference=doc(db,"groups",safeGroupId);
+  const groupSnapshot=await getDoc(groupReference);
+  if(!groupSnapshot.exists())throw new Error("グループが見つかりませんでした。");
+  const group=groupSnapshot.data();
+  if(!(group.memberIds||[]).includes(user.uid))throw new Error("このグループには参加していません。");
+  if(group.walkStatus!=="active"||!group.walkId)throw new Error("現在開催中のグループ街歩きはありません。");
+  if(!(group.walkSpotIds||[]).includes(spotId))throw new Error("このスポットは今回のコースに含まれていません。");
+  const meters=Math.max(0,Math.round(Number(distanceMeters)||0));
+  const radius=Math.max(20,Number(spot.radius)||100);
+  if(meters>radius)throw new Error(`${spot.name}の約${radius}m以内でチェックインしてください。`);
+  const reference=doc(db,"groups",safeGroupId,"walks",group.walkId,"checkins",spotId);
+  if((await getDoc(reference)).exists())return {already:true};
+  await setDoc(reference,{
+    spotId,
+    spotName:String(spot.name||spotId).slice(0,80),
+    checkedByUid:user.uid,
+    checkedByName:profileName(user),
+    checkedByAvatar:avatarEmoji(),
+    distanceMeters:meters,
+    checkedAt:serverTimestamp()
+  });
+  return {already:false};
+}
+
+async function unlockGroupWalkAchievement(groupId,walkId,spotCount){
+  const user=currentUser();
+  const safeGroupId=String(groupId||"").trim();
+  const safeWalkId=String(walkId||"").trim();
+  const count=Math.max(1,Math.min(21,Math.round(Number(spotCount)||0)));
+  if(!safeGroupId||!safeWalkId)throw new Error("グループ実績を確認できませんでした。");
+  const groupSnapshot=await getDoc(doc(db,"groups",safeGroupId));
+  if(!groupSnapshot.exists())throw new Error("グループが見つかりませんでした。");
+  const group=groupSnapshot.data();
+  if(!(group.memberIds||[]).includes(user.uid))throw new Error("このグループには参加していません。");
+  if(group.walkId!==safeWalkId||(group.walkSpotIds||[]).length!==count)return false;
+  const reference=doc(db,"groups",safeGroupId,"achievements",safeWalkId);
+  if((await getDoc(reference)).exists())return false;
+  await setDoc(reference,{
+    type:"group_walk_complete",
+    walkId:safeWalkId,
+    spotCount:count,
+    unlockedByUid:user.uid,
+    unlockedAt:serverTimestamp()
+  });
+  return true;
+}
+
 async function uploadReviewImage(file){
   const user=currentUser();
   if(!file)return null;
@@ -510,6 +641,12 @@ const api={
   joinGroup,
   listMyGroups,
   leaveGroup,
+  watchGroup,
+  watchGroupWalkCheckins,
+  startGroupWalk,
+  finishGroupWalk,
+  checkInGroupWalk,
+  unlockGroupWalkAchievement,
   addReview,
   listReviews,
   deleteReview,
