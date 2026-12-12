@@ -96,6 +96,24 @@ button:hover {
   font-weight: bold;
 }
 
+.shelter-alert {
+  padding: 10px 12px;
+  border-left: 4px solid #e6424a;
+  border-radius: 8px;
+  background: #fff3e7;
+  color: #7a3b12;
+}
+
+.shelter-note {
+  color: #a33a24;
+  font-weight: 700;
+}
+
+#nearestInfo a {
+  color: #c9353e;
+  font-weight: 700;
+}
+
 #top5 li {
   margin: 8px 0;
 }
