@@ -7,7 +7,7 @@
 
   function emptyData() {
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       app: "しばコレ",
       spots: [],
       testData: {quizSpot: null},

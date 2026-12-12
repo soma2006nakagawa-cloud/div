@@ -44,9 +44,10 @@ function clearMapLayers(){
 
 function addShelterMarkers(){
   shelters.forEach(shelter=>{
+    const note=shelter.notes?`<br><span class="shelter-note">注意：${escapeHtml(shelter.notes)}</span>`:"";
     const marker=L.marker([Number(shelter.lat),Number(shelter.lng)])
       .addTo(map)
-      .bindPopup(`<b>${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.address)}${Number.isFinite(shelter.distance)?`<br>${shelter.distance.toFixed(2)} km`:""}`);
+      .bindPopup(`<b>${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.address)}${shelter.region?`<br>地域：${escapeHtml(shelter.region)}`:""}${Number.isFinite(shelter.distance)?`<br>${shelter.distance.toFixed(2)} km`:""}${note}`);
     allMarkers.push({shelter,marker});
   });
 }
@@ -69,18 +70,27 @@ function focusShelter(id){
 }
 
 function showNearest(shelter){
+  const phone=shelter.phone
+    ?`<a href="tel:${escapeHtml(String(shelter.phone).replace(/[^0-9+]/g,""))}">${escapeHtml(shelter.phone)}</a>`
+    :"不明";
+  const notice=shelter.notes
+    ?`<p class="shelter-alert"><b>特記事項</b><br>${escapeHtml(shelter.notes)}</p>`
+    :"";
   nearestInfo.innerHTML=`
     <h3>${escapeHtml(shelter.name)}</h3>
+    <p><b>地域</b><br>${escapeHtml(shelter.region||"不明")}</p>
     <p><b>住所</b><br>${escapeHtml(shelter.address||"住所不明")}</p>
+    <p><b>電話番号</b><br>${phone}</p>
     <p><b>収容人数</b><br>${shelter.capacity??"不明"} 人</p>
     <p><b>距離</b><br>${shelter.distance.toFixed(2)} km</p>
+    ${notice}
     <button id="focusNearestButton" type="button">この画面の地図で確認</button>`;
   document.getElementById("focusNearestButton").addEventListener("click",()=>focusShelter(shelter.id));
 }
 
 function showTop5(){
   top5.innerHTML=shelters.slice(0,5).map((shelter,index)=>`
-    <li><b>${index+1}位：${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.address)}<br>${shelter.distance.toFixed(2)} km</li>`
+    <li><b>${index+1}位：${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.region||"")} ${escapeHtml(shelter.address)}<br>${shelter.distance.toFixed(2)} km</li>`
   ).join("");
 }
 

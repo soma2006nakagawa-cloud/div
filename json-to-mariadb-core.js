@@ -171,14 +171,34 @@
 
   function normalizeShelter(raw,index){
     const item=objectValue(raw,`shelters[${index}]`);
+    let ar=null;
+    if(item.ar!==undefined&&item.ar!==null){
+      const source=objectValue(item.ar,`避難所${index+1}のar`);
+      ar={
+        enabled:boolValue(source.enabled,`避難所${index+1}のAR有効`,true),
+        model:text(source.model,`避難所${index+1}のARモデル`,255,{nullable:true}),
+        scale:text(source.scale??"1 1 1",`避難所${index+1}のAR縮尺`,100),
+        height:numberValue(source.height??3,`避難所${index+1}のAR高さ`,-10000,10000),
+        radius:numberValue(source.radius??300,`避難所${index+1}のAR表示範囲`,1,10000,{integer:true})
+      };
+    }
     return {
       id:keyValue(item.id,`避難所${index+1}のid`),
+      number:numberValue(item.number??index+1,`避難所${index+1}の一覧番号`,1,1000000,{integer:true}),
+      municipalityCode:text(item.municipalityCode,`避難所${index+1}の自治体コード`,20,{nullable:true}),
+      prefecture:text(item.prefecture,`避難所${index+1}の都道府県`,50,{nullable:true}),
+      city:text(item.city,`避難所${index+1}の市区町村`,100,{nullable:true}),
+      category:text(item.category,`避難所${index+1}のカテゴリ`,100,{nullable:true}),
+      region:text(item.region,`避難所${index+1}の地域`,100,{nullable:true}),
       sourceId:text(item.sourceId??item.id,`避難所${index+1}の元ID`,100),
       name:text(item.name,`避難所${index+1}の名前`,255),
       address:text(item.address,`避難所${index+1}の住所`,500,{nullable:true}),
       lat:numberValue(item.lat??item.latitude,`避難所${index+1}の緯度`,-90,90),
       lng:numberValue(item.lng??item.longitude,`避難所${index+1}の経度`,-180,180),
-      capacity:numberValue(item.capacity,`避難所${index+1}の収容人数`,0,100000000,{integer:true,nullable:true})
+      phone:text(item.phone,`避難所${index+1}の電話番号`,100,{nullable:true}),
+      capacity:numberValue(item.capacity,`避難所${index+1}の収容人数`,0,100000000,{integer:true,nullable:true}),
+      notes:text(item.notes,`避難所${index+1}の特記事項`,5000,{nullable:true}),
+      ar
     };
   }
 
@@ -441,15 +461,42 @@
       "CREATE TABLE IF NOT EXISTS shelters (",
       "  shelter_key VARCHAR(100) NOT NULL,",
       "  source_id VARCHAR(100) NULL,",
+      "  list_number INT NULL,",
+      "  municipality_code VARCHAR(20) NULL,",
+      "  prefecture VARCHAR(50) NULL,",
+      "  city VARCHAR(100) NULL,",
+      "  category VARCHAR(100) NULL,",
+      "  region VARCHAR(100) NULL,",
       "  name VARCHAR(255) NOT NULL,",
       "  address VARCHAR(500) NULL,",
       "  latitude DOUBLE NOT NULL,",
       "  longitude DOUBLE NOT NULL,",
+      "  phone VARCHAR(100) NULL,",
       "  capacity INT NULL,",
+      "  notes TEXT NULL,",
+      "  ar_enabled TINYINT(1) NOT NULL DEFAULT 0,",
+      "  ar_model VARCHAR(255) NULL,",
+      "  ar_scale VARCHAR(100) NULL,",
+      "  ar_height DOUBLE NULL,",
+      "  ar_radius INT NULL,",
       "  PRIMARY KEY (shelter_key)",
       ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
       "",
-      "ALTER TABLE shelters ADD COLUMN IF NOT EXISTS source_id VARCHAR(100) NULL AFTER shelter_key;",
+      "ALTER TABLE shelters",
+      "  ADD COLUMN IF NOT EXISTS source_id VARCHAR(100) NULL AFTER shelter_key,",
+      "  ADD COLUMN IF NOT EXISTS list_number INT NULL AFTER source_id,",
+      "  ADD COLUMN IF NOT EXISTS municipality_code VARCHAR(20) NULL AFTER list_number,",
+      "  ADD COLUMN IF NOT EXISTS prefecture VARCHAR(50) NULL AFTER municipality_code,",
+      "  ADD COLUMN IF NOT EXISTS city VARCHAR(100) NULL AFTER prefecture,",
+      "  ADD COLUMN IF NOT EXISTS category VARCHAR(100) NULL AFTER city,",
+      "  ADD COLUMN IF NOT EXISTS region VARCHAR(100) NULL AFTER category,",
+      "  ADD COLUMN IF NOT EXISTS phone VARCHAR(100) NULL AFTER longitude,",
+      "  ADD COLUMN IF NOT EXISTS notes TEXT NULL AFTER capacity,",
+      "  ADD COLUMN IF NOT EXISTS ar_enabled TINYINT(1) NOT NULL DEFAULT 0 AFTER notes,",
+      "  ADD COLUMN IF NOT EXISTS ar_model VARCHAR(255) NULL AFTER ar_enabled,",
+      "  ADD COLUMN IF NOT EXISTS ar_scale VARCHAR(100) NULL AFTER ar_model,",
+      "  ADD COLUMN IF NOT EXISTS ar_height DOUBLE NULL AFTER ar_scale,",
+      "  ADD COLUMN IF NOT EXISTS ar_radius INT NULL AFTER ar_height;",
       "",
       "CREATE TABLE IF NOT EXISTS title_levels (",
       "  required_points INT NOT NULL,",
@@ -661,9 +708,19 @@
     data.spots.forEach(spot=>lines.push(spotSql(spot),""));
     data.shelters.forEach(item=>lines.push(upsert("shelters",{
       shelter_key:sqlString(item.id),source_id:sqlString(item.sourceId),
+      list_number:String(item.number),municipality_code:sqlString(item.municipalityCode),
+      prefecture:sqlString(item.prefecture),city:sqlString(item.city),
+      category:sqlString(item.category),region:sqlString(item.region),
       name:sqlString(item.name),address:sqlString(item.address),
       latitude:String(item.lat),longitude:String(item.lng),
-      capacity:item.capacity===null?"NULL":String(item.capacity)
+      phone:sqlString(item.phone),
+      capacity:item.capacity===null?"NULL":String(item.capacity),
+      notes:sqlString(item.notes),
+      ar_enabled:sqlBool(Boolean(item.ar&&item.ar.enabled)),
+      ar_model:sqlString(item.ar&&item.ar.model),
+      ar_scale:sqlString(item.ar&&item.ar.scale),
+      ar_height:item.ar?String(item.ar.height):"NULL",
+      ar_radius:item.ar?String(item.ar.radius):"NULL"
     },["shelter_key"])));
     data.titles.forEach(item=>lines.push(upsert("title_levels",{
       required_points:String(item.points),name:sqlString(item.name)
