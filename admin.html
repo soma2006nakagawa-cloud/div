@@ -9,11 +9,38 @@
   <link rel="stylesheet" href="features.css">
 </head>
 <body class="shibakore-page">
-  <header class="page-header"><a class="back-button" href="settings.html" aria-label="設定へ戻る">‹</a><p class="app-name">しばコレ</p><h1>管理ページ</h1><p>お知らせ・スポット・クイズ・投稿を管理</p></header>
+  <header class="page-header"><a class="back-button" href="settings.html" aria-label="設定へ戻る">‹</a><p class="app-name">しばコレ</p><h1>管理ページ</h1><p>避難所・AR・お知らせ・投稿を管理</p></header>
   <main class="feature-page">
     <section id="adminGate" class="feature-panel"><h2>管理者確認</h2><p id="adminGateMessage">ログイン状態を確認しています...</p><div id="adminUid" class="room-code uid-code" hidden></div></section>
     <div id="adminContent" class="admin-grid" hidden>
       <section class="admin-card"><h2>🗄️ JSON → MariaDB</h2><p class="feature-note">app-data.jsonの全固定データを、MariaDBへ取り込めるSQLとしてダウンロードします。</p><a class="feature-button" href="json-to-mariadb.html">変換ページを開く</a></section>
+      <section class="admin-card shelter-admin-card">
+        <h2>🛟 避難所・AR管理</h2>
+        <p class="feature-note">開設状況、特記事項、ARの表示範囲・高さ・モデルを変更できます。変更内容は避難所検索と避難所ARに反映されます。</p>
+        <div id="shelterAdminSummary" class="shelter-summary" aria-label="避難所の集計"></div>
+        <div class="shelter-tools">
+          <label>避難所を検索<input id="shelterAdminSearch" type="search" placeholder="施設名・地域・住所"></label>
+          <label>状態<select id="shelterAdminFilter"><option value="all">すべて</option><option value="open">開設中</option><option value="preparing">開設準備中</option><option value="closed">閉鎖・未開設</option><option value="unknown">情報未確認</option></select></label>
+        </div>
+        <p id="shelterAdminMessage" class="feature-message"></p>
+        <div id="shelterAdminList" class="feature-list shelter-admin-list"><div class="feature-empty">読み込み中...</div></div>
+
+        <form id="shelterAdminForm" class="feature-form shelter-editor" hidden>
+          <div class="shelter-editor-head"><div><small>編集中</small><h3 id="shelterEditorName"></h3><p id="shelterEditorAddress"></p></div><button id="closeShelterEditor" type="button" class="editor-close" aria-label="編集を閉じる">×</button></div>
+          <input id="shelterEditorId" type="hidden">
+          <label>開設状況<select id="shelterEditorStatus"><option value="unknown">情報未確認</option><option value="open">開設中</option><option value="preparing">開設準備中</option><option value="closed">閉鎖・未開設</option></select></label>
+          <label>開設状況メモ<input id="shelterEditorStatusNote" type="text" maxlength="200" placeholder="例：体育館入口から入場"></label>
+          <label>特記事項<textarea id="shelterEditorNotes" maxlength="500" placeholder="水害時の利用条件など"></textarea></label>
+          <label class="checkbox-row"><input id="shelterEditorArEnabled" type="checkbox"> 避難所ARに表示する</label>
+          <div class="inline-fields">
+            <label>AR表示範囲（m）<input id="shelterEditorArRadius" type="number" min="25" max="2000" step="25" required></label>
+            <label>AR表示高さ（m）<input id="shelterEditorArHeight" type="number" min="0.5" max="20" step="0.1" required></label>
+          </div>
+          <label>ARモデル<select id="shelterEditorArModel" required></select></label>
+          <div class="feature-actions"><button id="saveShelterSettings" class="feature-button" type="submit">変更を保存</button><button id="resetShelterSettings" class="feature-button secondary" type="button">初期設定に戻す</button></div>
+        </form>
+      </section>
+      <section class="admin-card"><h2>🕘 避難所の更新履歴</h2><p class="feature-note">管理ページから行った直近50件の変更を表示します。</p><div id="shelterHistoryList" class="feature-list"><div class="feature-empty">読み込み中...</div></div></section>
       <section class="admin-card"><h2>📢 お知らせを追加</h2><form id="announcementForm" class="feature-form"><label>タイトル<input id="announcementTitle" type="text" maxlength="80" required></label><label>種類<select id="announcementLevel"><option value="info">通常</option><option value="event">イベント</option><option value="important">重要</option></select></label><label>本文<textarea id="announcementBody" maxlength="1000" required></textarea></label><button class="feature-button" type="submit">公開する</button></form><p id="announcementAdminMessage" class="feature-message"></p><div id="adminAnnouncements" class="feature-list"></div></section>
       <section class="admin-card"><h2>📍 スポットを追加</h2><form id="spotAdminForm" class="feature-form"><label>スポット名<input id="adminSpotName" type="text" required></label><div class="inline-fields"><label>緯度<input id="adminSpotLat" type="number" step="any" required></label><label>経度<input id="adminSpotLng" type="number" step="any" required></label></div><div class="inline-fields"><label>カテゴリー<input id="adminSpotCategory" type="text" value="観光"></label><label>アイコン<input id="adminSpotIcon" type="text" value="📍"></label></div><label>説明<textarea id="adminSpotDescription" required></textarea></label><label><input id="adminSpotPublished" type="checkbox" checked> 公開する</label><button class="feature-button" type="submit">スポットを保存</button></form><p id="spotAdminMessage" class="feature-message"></p><div id="adminSpotList" class="feature-list"></div></section>
       <section class="admin-card"><h2>💡 クイズを追加</h2><form id="quizAdminForm" class="feature-form"><label>問題文<textarea id="adminQuizQuestion" required></textarea></label><label>選択肢1<input class="quiz-choice" type="text" required></label><label>選択肢2<input class="quiz-choice" type="text" required></label><label>選択肢3<input class="quiz-choice" type="text" required></label><label>選択肢4<input class="quiz-choice" type="text" required></label><label>正解<select id="adminQuizAnswer"><option value="0">選択肢1</option><option value="1">選択肢2</option><option value="2">選択肢3</option><option value="3">選択肢4</option></select></label><label><input id="adminQuizPublished" type="checkbox" checked> 公開する</label><button class="feature-button" type="submit">クイズを保存</button></form><p id="quizAdminMessage" class="feature-message"></p><div id="adminQuizList" class="feature-list"></div></section>

@@ -109,6 +109,31 @@ button:hover {
   font-weight: 700;
 }
 
+.shelter-status-label {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #edf0ed;
+  color: #667066;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.shelter-status-label.open {
+  background: #e3f6e5;
+  color: #277738;
+}
+
+.shelter-status-label.preparing {
+  background: #fff3d9;
+  color: #9a6500;
+}
+
+.shelter-status-label.closed {
+  background: #ffe7e9;
+  color: #a93842;
+}
+
 #nearestInfo a {
   color: #c9353e;
   font-weight: 700;

@@ -40,6 +40,17 @@ function currentUser(){
   return user;
 }
 
+async function requireAdmin(){
+  const user=currentUser();
+  const snapshot=await getDoc(doc(db,"admins",user.uid));
+  if(!snapshot.exists()||snapshot.data()?.enabled===false){
+    const error=new Error("管理者権限がありません。");
+    error.code="permission/admin-required";
+    throw error;
+  }
+  return user;
+}
+
 function waitForAuth(){
   if(auth.currentUser)return Promise.resolve(auth.currentUser);
   return new Promise(resolve=>{
@@ -339,11 +350,12 @@ async function leaveQuizRoom(code){
 async function isAdmin(){
   const user=auth.currentUser;
   if(!user)return false;
-  return (await getDoc(doc(db,"admins",user.uid))).exists();
+  const snapshot=await getDoc(doc(db,"admins",user.uid));
+  return snapshot.exists()&&snapshot.data()?.enabled!==false;
 }
 
 async function createAnnouncement({title,body,level="info"}){
-  currentUser();
+  await requireAdmin();
   return (await addDoc(collection(db,"announcements"),{
     title:String(title||"").trim().slice(0,80),
     body:String(body||"").trim().slice(0,1000),
@@ -353,10 +365,10 @@ async function createAnnouncement({title,body,level="info"}){
   })).id;
 }
 
-async function deleteAnnouncement(id){currentUser();await deleteDoc(doc(db,"announcements",id))}
+async function deleteAnnouncement(id){await requireAdmin();await deleteDoc(doc(db,"announcements",id))}
 
 async function saveManaged(collectionName,id,value){
-  currentUser();
+  await requireAdmin();
   const payload={...value,updatedAt:serverTimestamp()};
   if(id){await setDoc(doc(db,collectionName,id),payload,{merge:true});return id}
   payload.createdAt=serverTimestamp();
@@ -364,6 +376,7 @@ async function saveManaged(collectionName,id,value){
 }
 
 async function listManaged(collectionName,includeDrafts=false){
+  if(includeDrafts)await requireAdmin();
   const source=includeDrafts
     ?query(collection(db,collectionName),limit(100))
     :query(collection(db,collectionName),where("published","==",true),limit(100));
@@ -371,17 +384,116 @@ async function listManaged(collectionName,includeDrafts=false){
   return result.docs.map(dataOf).sort((a,b)=>timeValue(b.updatedAt)-timeValue(a.updatedAt));
 }
 
-async function deleteManaged(collectionName,id){currentUser();await deleteDoc(doc(db,collectionName,id))}
+async function deleteManaged(collectionName,id){await requireAdmin();await deleteDoc(doc(db,collectionName,id))}
 
 async function listAdminReviews(){
-  currentUser();
+  await requireAdmin();
   const result=await getDocs(query(collection(db,"reviews"),limit(100)));
   return result.docs.map(dataOf).sort((a,b)=>timeValue(b.createdAt)-timeValue(a.createdAt));
 }
 
 async function moderateReview(id,status){
-  currentUser();
+  await requireAdmin();
   await updateDoc(doc(db,"reviews",id),{status:status==="hidden"?"hidden":"visible",updatedAt:serverTimestamp()});
+}
+
+const SHELTER_STATUS_VALUES=new Set(["unknown","open","preparing","closed"]);
+
+function normalizedShelterSettings(value={}){
+  const radius=Math.max(25,Math.min(2000,Math.round(Number(value.arRadius)||300)));
+  const height=Math.max(.5,Math.min(20,Number(value.arHeight)||3));
+  const model=String(value.arModel||"").trim().slice(0,255);
+  if(!/^hinan\/[A-Za-z0-9._-]+\.glb$/.test(model)){
+    throw new Error("ARモデルはhinanフォルダ内のGLBを選択してください。");
+  }
+  return {
+    status:SHELTER_STATUS_VALUES.has(value.status)?value.status:"unknown",
+    statusNote:String(value.statusNote||"").trim().slice(0,200),
+    notes:String(value.notes??"").trim().slice(0,500),
+    arEnabled:value.arEnabled!==false,
+    arRadius:radius,
+    arHeight:Number(height.toFixed(2)),
+    arModel:model
+  };
+}
+
+function shelterHistoryValue(value){
+  if(!value)return null;
+  return normalizedShelterSettings(value);
+}
+
+function shelterChangedFields(previous,next){
+  const before=previous?normalizedShelterSettings(previous):null;
+  return Object.keys(next).filter(key=>!before||JSON.stringify(before[key])!==JSON.stringify(next[key]));
+}
+
+async function listShelterSettings(){
+  const result=await getDocs(query(collection(db,"managedShelters"),limit(200)));
+  return result.docs.map(dataOf);
+}
+
+async function saveShelterSettings(shelter,settings,previous=null){
+  const user=await requireAdmin();
+  const shelterId=String(shelter?.id||"").trim();
+  const shelterName=String(shelter?.name||"").trim().slice(0,255);
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(shelterId)||!shelterName){
+    throw new Error("避難所データが正しくありません。");
+  }
+  const next=normalizedShelterSettings(settings);
+  const changedFields=shelterChangedFields(previous,next);
+  if(!changedFields.length)return shelterId;
+
+  const settingsReference=doc(db,"managedShelters",shelterId);
+  const historyReference=doc(collection(db,"shelterUpdateHistory"));
+  const batch=writeBatch(db);
+  batch.set(settingsReference,{
+    shelterId,
+    shelterName,
+    ...next,
+    updatedAt:serverTimestamp()
+  });
+  batch.set(historyReference,{
+    action:"update",
+    shelterId,
+    shelterName,
+    changedFields,
+    previous:shelterHistoryValue(previous),
+    next,
+    updatedByUid:user.uid,
+    updatedByName:profileName(user),
+    updatedAt:serverTimestamp()
+  });
+  await batch.commit();
+  return shelterId;
+}
+
+async function resetShelterSettings(shelter,previous=null){
+  const user=await requireAdmin();
+  const shelterId=String(shelter?.id||"").trim();
+  const shelterName=String(shelter?.name||"").trim().slice(0,255);
+  if(!shelterId||!shelterName)throw new Error("避難所データが正しくありません。");
+  const settingsReference=doc(db,"managedShelters",shelterId);
+  const historyReference=doc(collection(db,"shelterUpdateHistory"));
+  const batch=writeBatch(db);
+  batch.delete(settingsReference);
+  batch.set(historyReference,{
+    action:"reset",
+    shelterId,
+    shelterName,
+    changedFields:["reset"],
+    previous:shelterHistoryValue(previous),
+    next:null,
+    updatedByUid:user.uid,
+    updatedByName:profileName(user),
+    updatedAt:serverTimestamp()
+  });
+  await batch.commit();
+}
+
+async function listShelterUpdateHistory(){
+  await requireAdmin();
+  const result=await getDocs(query(collection(db,"shelterUpdateHistory"),orderBy("updatedAt","desc"),limit(50)));
+  return result.docs.map(dataOf);
 }
 
 const api={
@@ -419,7 +531,11 @@ const api={
   deleteManagedSpot:id=>deleteManaged("managedSpots",id),
   deleteManagedQuiz:id=>deleteManaged("managedQuizzes",id),
   listAdminReviews,
-  moderateReview
+  moderateReview,
+  listShelterSettings,
+  saveShelterSettings,
+  resetShelterSettings,
+  listShelterUpdateHistory
 };
 
 window.ShibakoreCloud=api;

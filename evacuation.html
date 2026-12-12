@@ -32,13 +32,13 @@
     </div>
 
 </a>
-<section class="card"><h2>最寄り避難所</h2><div id="nearestInfo">現在地を取得しています...</div></section>
+<section class="card"><h2 id="nearestTitle">最寄りの登録避難所</h2><div id="nearestInfo">避難所の開設状況を取得しています...</div></section>
 <section class="card"><h2>近い避難所 TOP5</h2><ul id="top5"></ul></section>
 <section class="card"><h2>地図</h2><div id="map"></div></section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data-loader.js"></script>
-<script src="evacuation.js"></script>
+<script type="module" src="evacuation.js"></script>
 <script src="app-ui.js"></script>
 </body>
 </html>

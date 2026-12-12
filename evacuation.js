@@ -1,5 +1,7 @@
+import {loadSheltersWithSettings,shelterStatus} from "./shelter-settings.js";
+
 let map;
-let shelters=window.ShibakoreData.shelters();
+let shelters=await loadSheltersWithSettings();
 let currentLat;
 let currentLng;
 let currentMarker;
@@ -8,6 +10,7 @@ let routeLine;
 let allMarkers=[];
 
 const nearestInfo=document.getElementById("nearestInfo");
+const nearestTitle=document.getElementById("nearestTitle");
 const top5=document.getElementById("top5");
 
 function escapeHtml(value){
@@ -44,10 +47,12 @@ function clearMapLayers(){
 
 function addShelterMarkers(){
   shelters.forEach(shelter=>{
+    const state=shelterStatus(shelter.status);
+    const statusText=`<br><span class="shelter-status-label ${state.className}">${state.label}</span>${shelter.statusNote?` ${escapeHtml(shelter.statusNote)}`:""}`;
     const note=shelter.notes?`<br><span class="shelter-note">注意：${escapeHtml(shelter.notes)}</span>`:"";
     const marker=L.marker([Number(shelter.lat),Number(shelter.lng)])
       .addTo(map)
-      .bindPopup(`<b>${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.address)}${shelter.region?`<br>地域：${escapeHtml(shelter.region)}`:""}${Number.isFinite(shelter.distance)?`<br>${shelter.distance.toFixed(2)} km`:""}${note}`);
+      .bindPopup(`<b>${escapeHtml(shelter.name)}</b>${statusText}<br>${escapeHtml(shelter.address)}${shelter.region?`<br>地域：${escapeHtml(shelter.region)}`:""}${Number.isFinite(shelter.distance)?`<br>${shelter.distance.toFixed(2)} km`:""}${note}`);
     allMarkers.push({shelter,marker});
   });
 }
@@ -70,6 +75,7 @@ function focusShelter(id){
 }
 
 function showNearest(shelter){
+  const state=shelterStatus(shelter.status);
   const phone=shelter.phone
     ?`<a href="tel:${escapeHtml(String(shelter.phone).replace(/[^0-9+]/g,""))}">${escapeHtml(shelter.phone)}</a>`
     :"不明";
@@ -78,6 +84,7 @@ function showNearest(shelter){
     :"";
   nearestInfo.innerHTML=`
     <h3>${escapeHtml(shelter.name)}</h3>
+    <p><span class="shelter-status-label ${state.className}">${state.label}</span>${shelter.statusNote?`<br>${escapeHtml(shelter.statusNote)}`:""}</p>
     <p><b>地域</b><br>${escapeHtml(shelter.region||"不明")}</p>
     <p><b>住所</b><br>${escapeHtml(shelter.address||"住所不明")}</p>
     <p><b>電話番号</b><br>${phone}</p>
@@ -88,9 +95,11 @@ function showNearest(shelter){
   document.getElementById("focusNearestButton").addEventListener("click",()=>focusShelter(shelter.id));
 }
 
-function showTop5(){
-  top5.innerHTML=shelters.slice(0,5).map((shelter,index)=>`
-    <li><b>${index+1}位：${escapeHtml(shelter.name)}</b><br>${escapeHtml(shelter.region||"")} ${escapeHtml(shelter.address)}<br>${shelter.distance.toFixed(2)} km</li>`
+function showTop5(values){
+  top5.innerHTML=values.slice(0,5).map((shelter,index)=>{
+    const state=shelterStatus(shelter.status);
+    return `<li><b>${index+1}位：${escapeHtml(shelter.name)}</b> <span class="shelter-status-label ${state.className}">${state.label}</span><br>${escapeHtml(shelter.region||"")} ${escapeHtml(shelter.address)}<br>${shelter.distance.toFixed(2)} km</li>`;
+  }
   ).join("");
 }
 
@@ -115,9 +124,13 @@ function findNearest(){
     shelter.distance=distance(currentLat,currentLng,Number(shelter.lat),Number(shelter.lng));
   });
   shelters.sort((a,b)=>a.distance-b.distance);
-  const nearest=shelters[0];
+  const openShelters=shelters.filter(item=>item.status==="open");
+  const availableShelters=shelters.filter(item=>item.status!=="closed"&&item.status!=="preparing");
+  const candidates=openShelters.length?openShelters:(availableShelters.length?availableShelters:shelters);
+  const nearest=candidates[0];
+  nearestTitle.textContent=openShelters.length?"最寄りの開設中避難所":"最寄りの登録避難所";
   showNearest(nearest);
-  showTop5();
+  showTop5(candidates);
   drawMap(nearest);
 }
 

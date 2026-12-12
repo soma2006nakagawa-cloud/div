@@ -1,9 +1,11 @@
+import {loadSheltersWithSettings,shelterStatus} from "./shelter-settings.js";
+
 "use strict";
 
-(function(){
+(async function(){
   const DEFAULT_RADIUS=300;
   const DEFAULT_HEIGHT=3;
-  const shelters=window.ShibakoreData.shelters()
+  const shelters=(await loadSheltersWithSettings())
     .filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lng)));
   const scene=document.getElementById("arScene");
   const status=document.getElementById("arStatus");
@@ -64,16 +66,15 @@
   }
 
   function showNearest(shelter,meters){
+    const state=shelterStatus(shelter.status);
     nearestName.textContent=shelter.name;
     nearestDistance.textContent=formatDistance(meters);
     nearestCard.hidden=false;
-    if(shelter.notes){
-      shelterNotice.textContent=`注意：${shelter.notes}`;
-      shelterNotice.hidden=false;
-    }else{
-      shelterNotice.hidden=true;
-      shelterNotice.textContent="";
-    }
+    const details=[`開設状況：${state.label}`];
+    if(shelter.statusNote)details.push(shelter.statusNote);
+    if(shelter.notes)details.push(`注意：${shelter.notes}`);
+    shelterNotice.textContent=details.join(" / ");
+    shelterNotice.hidden=false;
   }
 
   function createShelterEntity(shelter){
@@ -127,7 +128,18 @@
 
     const latitude=position.coords.latitude;
     const longitude=position.coords.longitude;
-    const ranked=shelters.map(shelter=>({
+    const arCandidates=shelters.filter(shelter=>shelter.ar?.enabled!==false&&shelter.status!=="closed"&&shelter.status!=="preparing");
+    const openCandidates=arCandidates.filter(shelter=>shelter.status==="open");
+    const candidates=openCandidates.length?openCandidates:arCandidates;
+    if(!candidates.length){
+      removeActiveEntity();
+      setBadge("表示対象なし","error");
+      nearestCard.hidden=true;
+      shelterNotice.hidden=true;
+      status.textContent="現在、AR表示できる避難所がありません。避難所一覧で開設状況を確認してください。";
+      return;
+    }
+    const ranked=candidates.map(shelter=>({
       shelter,
       meters:distanceMeters(latitude,longitude,Number(shelter.lat),Number(shelter.lng))
     })).sort((a,b)=>a.meters-b.meters);
@@ -138,7 +150,7 @@
     setBadge(accuracy?`精度 ±${accuracy}m`:"GPS取得済み");
     showNearest(nearest.shelter,nearest.meters);
 
-    if(nearest.meters<=radius&&nearest.shelter.ar&&nearest.shelter.ar.enabled!==false){
+    if(nearest.meters<=radius){
       activateShelter(nearest.shelter);
     }else{
       removeActiveEntity();
