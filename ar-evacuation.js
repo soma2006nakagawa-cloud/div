@@ -77,9 +77,30 @@ import {loadSheltersWithSettings,shelterStatus} from "./shelter-settings.js";
     shelterNotice.hidden=false;
   }
 
+  function modelCandidates(value){
+    const original=String(value||"").trim().replace(/^\.\//,"");
+    if(!original)return [];
+    const fileName=original.split("/").pop();
+    if(!fileName)return [original];
+
+    // 現行ZIPでは避難所GLBがルート直下、旧データでは hinan/ 配下を
+    // 指している。どちらの配置でも動くよう、実在する可能性が高い順に試す。
+    return [...new Set([fileName,`hinan/${fileName}`,original])];
+  }
+
+  function setModelSource(model,path){
+    model.removeAttribute("gltf-model");
+    window.setTimeout(()=>{
+      if(model.isConnected)model.setAttribute("gltf-model",`url(${path})`);
+    },60);
+  }
+
   function createShelterEntity(shelter){
     const ar=shelter.ar||{};
     if(!ar.model)return null;
+
+    const candidates=modelCandidates(ar.model);
+    if(!candidates.length)return null;
 
     const place=document.createElement("a-entity");
     place.dataset.shelterId=String(shelter.id);
@@ -93,20 +114,40 @@ import {loadSheltersWithSettings,shelterStatus} from "./shelter-settings.js";
     floating.setAttribute("position",`0 ${height} 0`);
     floating.setAttribute("animation",`property:position;from:0 ${low} 0;to:0 ${high} 0;dir:alternate;loop:true;dur:1800;easing:easeInOutSine`);
 
+    // GLBの読込中や失敗時も避難所の位置が分かるARリング。
+    const beacon=document.createElement("a-entity");
+    beacon.setAttribute("geometry","primitive:torus;radius:1.45;radiusTubular:0.055;segmentsTubular:24");
+    beacon.setAttribute("material","color:#ff4f5e;emissive:#8f101d;opacity:0.9;transparent:true;side:double");
+    beacon.setAttribute("rotation","90 0 0");
+    beacon.setAttribute("position","0 -0.2 0");
+    beacon.setAttribute("animation","property:scale;from:0.86 0.86 0.86;to:1.12 1.12 1.12;dir:alternate;loop:true;dur:1050;easing:easeInOutSine");
+    floating.appendChild(beacon);
+
     const model=document.createElement("a-entity");
-    model.setAttribute("gltf-model",`url(${ar.model})`);
     model.setAttribute("scale",ar.scale||"1 1 1");
     model.setAttribute("rotation","0 90 0");
+    model.setAttribute("animation__turn","property:rotation;from:0 90 0;to:0 450 0;loop:true;dur:30000;easing:linear");
+    let candidateIndex=0;
     model.addEventListener("model-loaded",()=>{
-      if(activeShelterId===shelter.id)status.textContent="避難所マーカーを表示しています。周囲をゆっくり見回してください。";
+      if(activeShelterId===shelter.id){
+        status.textContent="避難所マーカーを表示しています。周囲をゆっくり見回してください。";
+      }
     });
     model.addEventListener("model-error",()=>{
-      if(activeShelterId===shelter.id)status.textContent="3Dモデルを読み込めませんでした。通信状態を確認してください。";
+      if(activeShelterId!==shelter.id)return;
+      candidateIndex+=1;
+      if(candidateIndex<candidates.length){
+        status.textContent="3Dモデルの保存場所を確認中です…";
+        setModelSource(model,candidates[candidateIndex]);
+        return;
+      }
+      status.textContent=`3Dモデル（${candidates[0]}）を読み込めませんでした。赤いリングが避難所の位置です。`;
     });
 
     floating.appendChild(model);
     place.appendChild(floating);
     scene.appendChild(place);
+    setModelSource(model,candidates[0]);
     return place;
   }
 
