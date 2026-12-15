@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
 <title>観光AR | しばコレ</title>
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-<script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar-nft.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar-nft.js"></script>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #debug{position:fixed;top:10px;left:10px;right:10px;z-index:9999;max-height:65vh;padding:10px;overflow:auto;border-radius:8px;background:rgba(0,0,0,.72);color:#0f0;font-size:13px;line-height:1.45;white-space:pre-line;pointer-events:none}
@@ -136,9 +136,14 @@ function autoScaleModel(entity,modelObject,spot){
 }
 
 spots.forEach(spot=>{
+  // GPS座標は外側のアンカーだけに持たせる。
+  // モデル側の position/scale/rotation がGPS位置を上書きしない構造にする。
+  const anchor=document.createElement("a-entity");
+  anchor.id=`anchor-${spot.id}`;
+  anchor.setAttribute("gps-entity-place",`latitude:${spot.lat};longitude:${spot.lng};`);
+
   const entity=document.createElement("a-entity");
   entity.id=`model-${spot.id}`;
-  entity.setAttribute("gps-entity-place",`latitude:${spot.lat};longitude:${spot.lng};`);
   entity.setAttribute("position",`0 ${AR_CONFIG.MODEL_HEIGHT_OFFSET} 0`);
   entity.setAttribute("rotation","0 180 0");
   entity.setAttribute("visible","false");
@@ -151,7 +156,8 @@ spots.forEach(spot=>{
     states.set(spot.id,"読込失敗");
     console.error(spot.name,event.detail);
   });
-  scene.appendChild(entity);
+  anchor.appendChild(entity);
+  scene.appendChild(anchor);
 });
 
 function radians(value){return value*Math.PI/180}
