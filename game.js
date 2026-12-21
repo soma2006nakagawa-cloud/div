@@ -28,16 +28,24 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
+function escapeGameText(value) {
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]
+    );
+}
+
 //配列で指定したランドマークにマーカー表示
 spots.forEach(spot => {
     //マーカークリック時にランドマーク名称とイメージ画像表示
+    const safeName = escapeGameText(spot.name);
+    const image = spot.image
+        ? `<img src="${escapeGameText(spot.image)}" class="spot-image" alt="${safeName}の写真"><br>`
+        : "";
     const popupContent = `
         <div style="text-align:center;">
-            <h3>${spot.name}</h3>
-            <img
-                src="${spot.image}"
-                class="spot-image"
-                alt="${spot.name}の写真"><br>
+            <h3>${safeName}</h3>
+            ${image}
         </div>
     `;
     L.marker([spot.lat, spot.lng]).addTo(map)
@@ -399,3 +407,4 @@ function resetGame() {
     // ページを再読み込み
     location.reload();
 }
+

@@ -29,7 +29,9 @@ if (navigator.geolocation) {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
             currentPosition = {lat,lng};
-            map.setView([lat, lng], 18);
+            if (!requestedSpotId) {
+                map.setView([lat, lng], 18);
+            }
             updateCurrentMarker(lat,lng,position.coords.accuracy);
             openRequestedDestination();
         },
@@ -44,13 +46,23 @@ if (navigator.geolocation) {
     window.setTimeout(openRequestedDestination, 0);
 }
 
-L.tileLayer(
+const osmLayer = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
         attribution: "© OpenStreetMap contributors",
         maxZoom:19
     }
-).addTo(map);
+);
+const photoLayer = L.tileLayer(
+    "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+    {
+        attribution: "国土地理院",
+        maxNativeZoom:18,
+        maxZoom:19
+    }
+);
+let isPhotoMode = false;
+osmLayer.addTo(map);
 
 const goals = window.ShibakoreData.mapSpots();
 const categoryColors = {
@@ -69,6 +81,26 @@ let currentPosition = null;
 let inCompassMode = false;
 
 const markers = [];
+const layerButton = document.getElementById("layerButton");
+layerButton.addEventListener("click", () => {
+    if (isPhotoMode) {
+        map.removeLayer(photoLayer);
+        osmLayer.addTo(map);
+    } else {
+        map.removeLayer(osmLayer);
+        photoLayer.addTo(map);
+    }
+    isPhotoMode = !isPhotoMode;
+    layerButton.textContent = isPhotoMode ? "🗺️" : "🛰️";
+    layerButton.setAttribute("aria-pressed", String(isPhotoMode));
+    layerButton.setAttribute(
+        "aria-label",
+        isPhotoMode ? "通常の地図に切り替える" : "航空写真に切り替える"
+    );
+    if (routeLine) {
+        routeLine.setStyle({color: isPhotoMode ? "#ff3b30" : "#1976d2"});
+    }
+});
 
 function escapeMapText(value) {
     return String(value ?? "").replace(
@@ -191,10 +223,13 @@ function openRequestedDestination() {
         return;
     }
 
+    let goal = goals.find(item =>
+        item.id === requestedSpotId || item.name === requestedSpotId
+    );
     const collectionSpot = (window.COLLECTION_SPOTS || []).find(
         spot => spot.id === requestedSpotId
     );
-    if (!collectionSpot) {
+    if (!goal && !collectionSpot) {
         return;
     }
 
@@ -212,10 +247,12 @@ function openRequestedDestination() {
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         };
 
-    let goal = goals.find(item =>
-        item.name === collectionSpot.name ||
-        distanceMeters(item.lat, item.lng, collectionSpot.lat, collectionSpot.lng) < 30
-    );
+    if (!goal && collectionSpot) {
+        goal = goals.find(item =>
+            item.name === collectionSpot.name ||
+            distanceMeters(item.lat, item.lng, collectionSpot.lat, collectionSpot.lng) < 30
+        );
+    }
 
     if (!goal) {
         const category = collectionSpot.category === "ごはん"
@@ -250,6 +287,7 @@ function openRequestedDestination() {
     }
     startNavigation(goal);
 }
+window.setTimeout(openRequestedDestination, 0);
 
 // 目的地を選択
 function selectGoal(name) {
@@ -428,6 +466,9 @@ async function showRoute(
     myLng,
     goal
 ) {
+    const safeIcon = escapeMapText(goal.icon);
+    const safeName = escapeMapText(goal.name);
+    const safeCategory = escapeMapText(goal.category);
     const url =
         `https://router.project-osrm.org/route/v1/walking/` +
         `${myLng},${myLat};${goal.lng},${goal.lat}` +
@@ -450,8 +491,8 @@ async function showRoute(
                 .getElementById("info")
                 .innerHTML = `
                     <div class="destination-name">
-                        ${goal.icon}
-                        ${goal.name}
+                        ${safeIcon}
+                        ${safeName}
                     </div>
                     <div class="route-error">
                         ⚠️ ルートが見つかりません
@@ -477,7 +518,7 @@ async function showRoute(
         routeLine = L.polyline(
             latlngs,
             {
-                color: "#1976d2",
+                color: isPhotoMode ? "#ff3b30" : "#1976d2",
                 weight: 7,
                 opacity: 0.85,
                 lineCap: "round",
@@ -517,11 +558,11 @@ async function showRoute(
         .getElementById("info")
         .innerHTML = `
             <div class="destination-name">
-                ${goal.icon}
-                ${goal.name}
+                ${safeIcon}
+                ${safeName}
             </div>
             <div class="destination-category">
-                ${goal.category}
+                ${safeCategory}
             </div>
             <div class="route-information">
                 <div>🚶<strong> 約 ${walkMinutes} 分</strong></div>
@@ -529,7 +570,7 @@ async function showRoute(
                 <div>🚙<strong>約 ${carMinutes} 分</strong></div>
                 <div>📏<strong>${distanceKm} km</strong></div>
             </div>
-            <div class="route-message">🧭 青い線に沿って進んでください</div>
+            <div class="route-message">🧭 ${isPhotoMode ? "赤い" : "青い"}線に沿って進んでください</div>
         `;
     }
     catch (error) {
@@ -803,3 +844,4 @@ function handleOrientation(event){
              `rotate(0deg)`;
     }
 }
+

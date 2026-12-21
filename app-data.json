@@ -8,8 +8,8 @@
       "aliases": [
         "新発田城跡"
       ],
-      "lat": 37.954824724542696,
-      "lng": 139.32600183421994,
+      "lat": 37.954824724543,
+      "lng": 139.326001834219,
       "radius": 100,
       "category": "歴史",
       "mapCategory": "観光",
@@ -76,7 +76,7 @@
           "芸術": 4,
           "街歩き": 5
         },
-        "access": "新発田駅から徒歩またはあやめバスでアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "新発田市を代表する歴史スポット。入場無料で、お城や城門、三階櫓などを見ることができます。",
         "displayName": "新発田城跡"
       },
@@ -84,7 +84,8 @@
         "enabled": true,
         "model": "shibata_jyo.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "新発田城跡"
     },
     {
       "id": "shimizuen",
@@ -99,7 +100,7 @@
       "model": null,
       "photo": "shimizuen.jpg",
       "gallery": [],
-      "description": "",
+      "description": "美しい日本庭園と歴史的な建物を楽しめる、新発田を代表する観光スポットです。",
       "inCollection": false,
       "superRareFlag": false,
       "quiz": {
@@ -163,14 +164,15 @@
         "description": "美しい日本庭園と歴史的な建物を楽しめる、新発田を代表する観光スポットです。",
         "displayName": "清水園"
       },
-      "ar": null
+      "ar": null,
+      "mapName": "清水園"
     },
     {
       "id": "zousyunkaku",
       "name": "蔵春閣",
       "aliases": [],
-      "lat": 37.94389807273562,
-      "lng": 139.3317142467578,
+      "lat": 37.9438980727356,
+      "lng": 139.331714246757,
       "radius": 100,
       "category": "歴史",
       "mapCategory": "観光",
@@ -185,8 +187,8 @@
         "enabled": true,
         "name": "蔵春閣",
         "rarity": "normal",
-        "lat": 37.94389807273562,
-        "lng": 139.3317142467578,
+        "lat": 37.943920783474724,
+        "lng": 139.33181114060022,
         "radius": 20,
         "unlockPoint": 0,
         "image": "zousyunkaku.png",
@@ -194,7 +196,7 @@
         "questions": [
           {
             "order": 1,
-            "question": "蔵春閣はもともと新発田市に建てられた建物である。",
+            "question": "蔵春閣はもともと新発田市に建てられた建物である",
             "answerIsTrue": false,
             "explanation": "東京の向島、隅田川沿いに建てられた大倉喜八郎の別邸です"
           },
@@ -234,7 +236,7 @@
           "芸術": 4,
           "街歩き": 2
         },
-        "access": "新発田駅周辺から徒歩でアクセスできます。",
+        "access": "新発田駅から徒歩でアクセスできます。",
         "description": "新発田の歴史や建築の魅力を感じることができる建物です。写真撮影にもおすすめです。",
         "displayName": "蔵春閣"
       },
@@ -242,7 +244,8 @@
         "enabled": true,
         "model": "Zousyunkaku.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "蔵春閣"
     },
     {
       "id": "sl",
@@ -250,8 +253,8 @@
       "aliases": [
         "新発田東公園SL"
       ],
-      "lat": 37.94367248807764,
-      "lng": 139.3323475293261,
+      "lat": 37.9436724880776,
+      "lng": 139.332347529326,
       "radius": 100,
       "category": "歴史",
       "mapCategory": "観光",
@@ -266,8 +269,8 @@
         "enabled": true,
         "name": "東公園のSL",
         "rarity": "normal",
-        "lat": 37.94371455113034,
-        "lng": 139.33219327519282,
+        "lat": 37.943706906015606,
+        "lng": 139.33216478540237,
         "radius": 20,
         "unlockPoint": 0,
         "image": "sl.jpg",
@@ -315,7 +318,7 @@
           "芸術": 1,
           "街歩き": 2
         },
-        "access": "新発田駅周辺から徒歩でアクセスできます。",
+        "access": "新発田駅から徒歩でアクセスできます。",
         "description": "公園に保存されているSLを見学できます。鉄道や乗り物が好きな人にもおすすめです。",
         "displayName": "東公園のSL"
       },
@@ -323,7 +326,8 @@
         "enabled": true,
         "model": "SL.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "東公園のSL"
     },
     {
       "id": "suwa",
@@ -345,8 +349,8 @@
         "enabled": true,
         "name": "諏訪神社",
         "rarity": "normal",
-        "lat": 37.944214,
-        "lng": 139.332004,
+        "lat": 37.94452324342505,
+        "lng": 139.33123983442923,
         "radius": 20,
         "unlockPoint": 0,
         "image": "suwa.jpg",
@@ -403,12 +407,15 @@
         "enabled": true,
         "model": "shibata_suwa_shrine_gate.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "諏訪神社"
     },
     {
       "id": "city-hall",
       "name": "新発田市役所",
-      "aliases": [],
+      "aliases": [
+        "市役所"
+      ],
       "lat": 37.947839,
       "lng": 139.32716,
       "radius": 100,
@@ -418,7 +425,7 @@
       "model": null,
       "photo": "city-hall.jpg",
       "gallery": [],
-      "description": "",
+      "description": "新発田のまちなかを散策するときに立ち寄れる、市街地の主要施設です。",
       "inCollection": false,
       "superRareFlag": false,
       "quiz": {
@@ -475,11 +482,12 @@
           "芸術": 2,
           "街歩き": 3
         },
-        "access": "新発田駅から徒歩またはバスでアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "新発田のまちなかを散策するときに立ち寄れる、市街地の主要施設です。",
         "displayName": "新発田市役所"
       },
-      "ar": null
+      "ar": null,
+      "mapName": "新発田市役所"
     },
     {
       "id": "oumon",
@@ -503,8 +511,8 @@
         "enabled": true,
         "name": "王紋酒造",
         "rarity": "normal",
-        "lat": 37.94436989072327,
-        "lng": 139.33066511399528,
+        "lat": 37.944273250294344,
+        "lng": 139.33064549435343,
         "radius": 30,
         "unlockPoint": 0,
         "image": "oumon.jpg",
@@ -553,7 +561,7 @@
           "芸術": 4,
           "街歩き": 2
         },
-        "access": "新発田駅から徒歩圏内です。",
+        "access": "新発田駅から徒歩でアクセスできます。",
         "description": "新発田の酒造文化を感じられるスポット。日本酒や地域の食文化に興味がある人におすすめです。",
         "displayName": "王紋酒造"
       },
@@ -561,7 +569,8 @@
         "enabled": true,
         "model": "Oumon.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "王紋酒造"
     },
     {
       "id": "ijimino",
@@ -614,7 +623,6 @@
         "categories": [
           "自然",
           "写真",
-          "グルメ",
           "街歩き"
         ],
         "people": [
@@ -634,7 +642,7 @@
           "芸術": 1,
           "街歩き": 5
         },
-        "access": "新発田駅からあやめバスなどを利用してアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "自然を楽しみながら散策できる公園。季節の花や風景を楽しみたい人におすすめです。",
         "displayName": "五十公野公園"
       },
@@ -642,12 +650,15 @@
         "enabled": true,
         "model": "ijimino_park.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "五十公野公園"
     },
     {
       "id": "ijimino-forest-house",
       "name": "五十公野森林館",
-      "aliases": [],
+      "aliases": [
+        "五十公森林館"
+      ],
       "lat": 37.940226582923955,
       "lng": 139.35739739163068,
       "radius": 100,
@@ -657,7 +668,7 @@
       "model": null,
       "photo": "ijimino.png",
       "gallery": [],
-      "description": "",
+      "description": "升潟を一望しながら、開放的な雰囲気で食事を楽しめるスポットです。",
       "inCollection": false,
       "superRareFlag": false,
       "quiz": {
@@ -691,8 +702,32 @@
           }
         ]
       },
-      "recommendation": null,
-      "ar": null
+      "recommendation": {
+        "categories": [
+          "グルメ"
+        ],
+        "people": [
+          "カップル",
+          "家族",
+          "友達"
+        ],
+        "times": [
+          "半日"
+        ],
+        "scores": {
+          "歴史": 0,
+          "自然": 4,
+          "写真": 2.5,
+          "グルメ": 4,
+          "芸術": 1,
+          "街歩き": 3
+        },
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
+        "description": "升潟を一望しながら、開放的な雰囲気で食事を楽しめるスポットです。",
+        "displayName": "五十公野森林館"
+      },
+      "ar": null,
+      "mapName": "五十公野森林館"
     },
     {
       "id": "culture-center",
@@ -762,7 +797,7 @@
           "芸術": 3,
           "街歩き": 3
         },
-        "access": "新発田市内からバスなどを利用してアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "スポーツや地域活動などに利用されている施設です。家族や友達とのお出かけに向いています。",
         "displayName": "カルチャーセンター"
       },
@@ -770,7 +805,8 @@
         "enabled": true,
         "model": "culture_center.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "カルチャーセンター"
     },
     {
       "id": "station",
@@ -794,7 +830,7 @@
         "rarity": "normal",
         "lat": 37.94413,
         "lng": 139.3351,
-        "radius": 35,
+        "radius": 40,
         "unlockPoint": 0,
         "image": "station.png",
         "points": 100,
@@ -851,14 +887,15 @@
         "enabled": true,
         "model": "shibata_station.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "新発田駅"
     },
     {
       "id": "ayamenoyu",
       "name": "あやめの湯",
       "aliases": [],
       "lat": 37.953545,
-      "lng": 139.354947,
+      "lng": 139.3549475,
       "radius": 100,
       "category": "自然",
       "mapCategory": "公共施設",
@@ -922,7 +959,7 @@
           "芸術": 1,
           "街歩き": 4
         },
-        "access": "新発田市内からバスなどを利用してアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "観光の途中でゆっくり休憩したい人におすすめの温浴施設です。",
         "displayName": "あやめの湯"
       },
@@ -930,7 +967,8 @@
         "enabled": true,
         "model": "ayamenoyu.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "あやめの湯"
     },
     {
       "id": "ikunesu",
@@ -1009,7 +1047,8 @@
         "enabled": true,
         "model": "ikunesu_shibata_building.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "イクネスしばた"
     },
     {
       "id": "civic-hall",
@@ -1024,16 +1063,16 @@
       "model": null,
       "photo": "civic-hall.jpg",
       "gallery": [],
-      "description": "",
+      "description": "音楽や舞台など、地域の文化・芸術に触れることができる施設です。",
       "inCollection": false,
       "superRareFlag": false,
       "quiz": {
         "enabled": true,
         "name": "市民文化会館",
         "rarity": "normal",
-        "lat": 37.951722,
-        "lng": 139.326564,
-        "radius": 30,
+        "lat": 37.95175906644455,
+        "lng": 139.32695226135877,
+        "radius": 20,
         "unlockPoint": 0,
         "image": "civic-hall.jpg",
         "points": 100,
@@ -1080,11 +1119,12 @@
           "芸術": 5,
           "街歩き": 3
         },
-        "access": "新発田駅から徒歩またはバスでアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "音楽や舞台など、地域の文化・芸術に触れることができる施設です。",
         "displayName": "市民文化会館"
       },
-      "ar": null
+      "ar": null,
+      "mapName": "市民文化会館"
     },
     {
       "id": "history-library",
@@ -1136,7 +1176,7 @@
       "recommendation": {
         "categories": [
           "歴史",
-          "文化"
+          "芸術"
         ],
         "people": [
           "一人",
@@ -1155,7 +1195,7 @@
           "芸術": 4,
           "街歩き": 3
         },
-        "access": "新発田市中心部から徒歩でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "新発田の歴史について深く知りたい人におすすめの施設です。",
         "displayName": "新発田歴史図書館"
       },
@@ -1163,7 +1203,8 @@
         "enabled": true,
         "model": "history_library.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "新発田歴史図書館"
     },
     {
       "id": "old-city-hall",
@@ -1178,7 +1219,7 @@
       "model": null,
       "photo": "old-city-hall.png",
       "gallery": [],
-      "description": "",
+      "description": "昔の新発田市役所として使われていた場所。現在は市役所第4駐車場となっています。",
       "inCollection": false,
       "superRareFlag": false,
       "quiz": {
@@ -1234,11 +1275,12 @@
           "芸術": 3,
           "街歩き": 3
         },
-        "access": "新発田市中心部から徒歩でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "昔の新発田市役所として使われていた場所。現在は市役所第4駐車場となっています。",
         "displayName": "旧新発田市役所"
       },
-      "ar": null
+      "ar": null,
+      "mapName": "旧新発田市役所"
     },
     {
       "id": "hellotore",
@@ -1246,8 +1288,8 @@
       "aliases": [
         "新潟職能短大"
       ],
-      "lat": 37.955482,
-      "lng": 139.338409,
+      "lat": 37.956067,
+      "lng": 139.337938,
       "radius": 100,
       "category": "その他",
       "mapCategory": "公共施設",
@@ -1264,7 +1306,7 @@
         "rarity": "normal",
         "lat": 37.956067,
         "lng": 139.337938,
-        "radius": 150,
+        "radius": 300,
         "unlockPoint": 0,
         "image": "college.png",
         "points": 100,
@@ -1309,7 +1351,7 @@
           "芸術": 2,
           "街歩き": 3
         },
-        "access": "新発田市内から公共交通機関を利用してアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "ものづくりや技術について学ぶことができる教育施設です。平日の昼食の時間には学食を楽しむこともできます。",
         "displayName": "新潟職能短大"
       },
@@ -1317,7 +1359,8 @@
         "enabled": true,
         "model": "hellotore_kun.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "新潟職能短大"
     },
     {
       "id": "kikusui",
@@ -1392,7 +1435,7 @@
           "芸術": 4,
           "街歩き": 5
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "発酵文化の体験ができる施設や、蔵見学など様々な体験ができます。",
         "displayName": "菊水"
       },
@@ -1400,7 +1443,8 @@
         "enabled": true,
         "model": "kikusui_funaguchi_final.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "菊水"
     },
     {
       "id": "bontakeda",
@@ -1472,7 +1516,7 @@
           "芸術": 1,
           "街歩き": 3
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "新発田の地元学生に親しまれている歴史あるベーカリーです。アレルギーに配慮された米粉パンも販売されています。",
         "displayName": "ボン・タケダ"
       },
@@ -1480,7 +1524,8 @@
         "enabled": true,
         "model": "bontakeda_shibata.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "ボン・タケダ"
     },
     {
       "id": "menchi",
@@ -1552,7 +1597,7 @@
           "芸術": 1,
           "街歩き": 4
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "安価な価格でボリュームのあるメンチカツを味わうことができます。冷凍メンチカツの販売もあります。",
         "displayName": "藤倉メンチカツや"
       },
@@ -1560,7 +1605,8 @@
         "enabled": true,
         "model": "Menchikatsu.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "藤倉メンチカツや"
     },
     {
       "id": "ippuku",
@@ -1575,7 +1621,7 @@
       "model": null,
       "photo": "ippuku.jpg",
       "gallery": [],
-      "description": "",
+      "description": "メンチカツやグラタンコロッケ、手羽先やきんつばなどを楽しむことができます。",
       "inCollection": false,
       "superRareFlag": true,
       "quiz": {
@@ -1632,18 +1678,19 @@
           "芸術": 1,
           "街歩き": 3
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "メンチカツやグラタンコロッケ、手羽先やきんつばなどを楽しむことができます。",
         "displayName": "いっぷく"
       },
-      "ar": null
+      "ar": null,
+      "mapName": "いっぷく"
     },
     {
       "id": "ino",
       "name": "文化洋食ino",
       "aliases": [],
-      "lat": 37.96236411397717,
-      "lng": 139.33428189358867,
+      "lat": 37.9623641139771,
+      "lng": 139.334281893588,
       "radius": 100,
       "category": "ごはん",
       "mapCategory": "グルメ",
@@ -1709,7 +1756,7 @@
           "芸術": 1,
           "街歩き": 4
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "ボリューム満点なハンバーグやシーフードパスタなど、食べ応えのあるメニューを楽しめます。",
         "displayName": "文化洋食ino"
       },
@@ -1717,14 +1764,15 @@
         "enabled": true,
         "model": "ino.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "文化洋食ino"
     },
     {
       "id": "yasuke",
       "name": "やすけカレー",
       "aliases": [],
-      "lat": 37.93774827263629,
-      "lng": 139.33615892651278,
+      "lat": 37.9377482726362,
+      "lng": 139.336158926512,
       "radius": 100,
       "category": "ごはん",
       "mapCategory": "グルメ",
@@ -1789,7 +1837,7 @@
           "芸術": 1,
           "街歩き": 3
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "スパイスと出汁を組み合わせた、オリジナリティあふれる無国籍カレーを楽しむことができます。",
         "displayName": "やすけカレー"
       },
@@ -1797,7 +1845,8 @@
         "enabled": true,
         "model": "yasuke.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "やすけカレー"
     },
     {
       "id": "kamajo",
@@ -1871,7 +1920,7 @@
           "芸術": 1,
           "街歩き": 3
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "カルチャーセンター内にあるお食事処で、定食や麺類、軽食などを気軽に楽しめます。",
         "displayName": "レストラン蒲城"
       },
@@ -1879,7 +1928,8 @@
         "enabled": true,
         "model": "restaurant_kamajo.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "レストラン蒲城"
     },
     {
       "id": "rengaya",
@@ -1887,8 +1937,8 @@
       "aliases": [
         "コーヒーマリーナ 煉瓦屋"
       ],
-      "lat": 37.9490054,
-      "lng": 139.3244045,
+      "lat": 37.9491031178618,
+      "lng": 139.324669426051,
       "radius": 100,
       "category": "ごはん",
       "mapCategory": "グルメ",
@@ -1954,7 +2004,7 @@
           "芸術": 1,
           "街歩き": 3
         },
-        "access": "新発田市内から徒歩または公共交通機関でアクセスできます。",
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
         "description": "落ち着いた雰囲気の店内で、コーヒーやケーキをはじめ、ピザやスパゲティなどの食事も楽しむことができます。",
         "displayName": "コーヒーマリーナ 煉瓦屋"
       },
@@ -1962,16 +2012,17 @@
         "enabled": true,
         "model": "rengaya.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "コーヒーマリーナ 煉瓦屋"
     },
     {
       "id": "parlor-yaoya",
-      "name": "パーラーやお家",
+      "name": "パーラーやお屋",
       "aliases": [
-        "パーラーやお屋"
+        "パーラーやお家"
       ],
-      "lat": 37.958090796262155,
-      "lng": 139.34239931165678,
+      "lat": 37.958499803976,
+      "lng": 139.342528211321,
       "radius": 100,
       "category": "ごはん",
       "mapCategory": "グルメ",
@@ -1986,8 +2037,8 @@
         "enabled": true,
         "name": "パーラーやお屋",
         "rarity": "rare",
-        "lat": 37.9584998,
-        "lng": 139.3425282,
+        "lat": 37.95814914419911,
+        "lng": 139.34243388359403,
         "radius": 50,
         "unlockPoint": 3360,
         "image": null,
@@ -2013,23 +2064,50 @@
           }
         ]
       },
-      "recommendation": null,
+      "recommendation": {
+        "categories": [
+          "写真",
+          "グルメ",
+          "街歩き"
+        ],
+        "people": [
+          "カップル",
+          "家族",
+          "友達"
+        ],
+        "times": [
+          "短時間",
+          "半日"
+        ],
+        "scores": {
+          "歴史": 1.5,
+          "自然": 0,
+          "写真": 3.5,
+          "グルメ": 4,
+          "芸術": 0,
+          "街歩き": 2.5
+        },
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
+        "description": "新鮮でおいしい果物や野菜を楽しむことができます。",
+        "displayName": "パーラーやお屋"
+      },
       "ar": {
         "enabled": true,
         "model": "parlor_yaoya.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "パーラーやお屋"
     },
     {
       "id": "fukiyakoji",
       "name": "蕗谷虹児記念館",
       "aliases": [],
-      "lat": 37.95178,
-      "lng": 139.327276,
+      "lat": 37.95179310373699,
+      "lng": 139.3272738822128,
       "radius": 100,
       "category": "芸術・文化",
-      "mapCategory": "観光",
-      "icon": "🎨",
+      "mapCategory": "公共施設",
+      "icon": "🏛️",
       "model": "fukiyakoji.glb",
       "photo": "fukiyakoji.webp",
       "gallery": [
@@ -2038,13 +2116,147 @@
       "description": "新発田市出身の画家・蕗谷虹児の作品を展示する記念館です。唱歌「花嫁人形」の詩でも知られる虹児の世界を紹介しています。",
       "inCollection": true,
       "superRareFlag": false,
-      "quiz": null,
-      "recommendation": null,
+      "quiz": {
+        "enabled": true,
+        "name": "蕗谷虹児記念館",
+        "rarity": "normal",
+        "lat": 37.95179310373699,
+        "lng": 139.3272738822128,
+        "radius": 20,
+        "unlockPoint": 0,
+        "image": "fukiyakoji.webp",
+        "points": 100,
+        "questions": [
+          {
+            "order": 1,
+            "question": "抒情画家とは大胆な筆遣いで力強い絵を描いた画家たちのことである",
+            "answerIsTrue": false,
+            "explanation": "繊細でロマンチック、どこか切なさや憧れを感じさせる絵を描いた画家のことです"
+          },
+          {
+            "order": 2,
+            "question": "記念館には原画・直筆原稿・書籍・印刷物のほか、使用されていた画材などが展示されている",
+            "answerIsTrue": true,
+            "explanation": "店展示品のほか、売店ではポストカードの販売もあります"
+          },
+          {
+            "order": 3,
+            "question": "蕗谷虹児は「金襴緞子の帯締めながら」で知られる童謡・花嫁人形の作詞を行った",
+            "answerIsTrue": true,
+            "explanation": "作詞のきっかけは急場凌ぎでしたが、その内容には蕗谷自身の生い立ちが色濃く反映されています"
+          }
+        ]
+      },
+      "recommendation": {
+        "categories": [
+          "写真",
+          "グルメ",
+          "街歩き"
+        ],
+        "people": [
+          "カップル",
+          "家族",
+          "友達"
+        ],
+        "times": [
+          "短時間",
+          "半日"
+        ],
+        "scores": {
+          "歴史": 2,
+          "自然": 0,
+          "写真": 3.5,
+          "グルメ": 0,
+          "芸術": 3,
+          "街歩き": 3
+        },
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
+        "description": "新発田市出身の抒情画家・蕗谷虹児の作品と生涯を知ることができます。",
+        "displayName": "蕗谷虹児記念館"
+      },
       "ar": {
         "enabled": true,
         "model": "fukiyakoji.glb",
         "scale": "1 1 1"
-      }
+      },
+      "mapName": "蕗谷虹児記念館"
+    },
+    {
+      "id": "kiju-cafe",
+      "name": "kiju cafe",
+      "aliases": [],
+      "lat": 37.951934271597835,
+      "lng": 139.3268653474822,
+      "radius": 100,
+      "category": "ごはん",
+      "mapCategory": "グルメ",
+      "icon": "🍞",
+      "model": null,
+      "photo": null,
+      "gallery": [],
+      "description": "「パン屋喜十郎」が運営するカフェでおいしい料理を楽しむことができます。",
+      "inCollection": false,
+      "superRareFlag": false,
+      "quiz": {
+        "enabled": true,
+        "name": "kiju cafe",
+        "rarity": "normal",
+        "lat": 37.951934271597835,
+        "lng": 139.3268653474822,
+        "radius": 10,
+        "unlockPoint": 0,
+        "image": null,
+        "points": 100,
+        "questions": [
+          {
+            "order": 1,
+            "question": "メニューにはパンのみが並んでいる",
+            "answerIsTrue": false,
+            "explanation": "お客様が選べるよう、お米を使ったメニューも用意されています"
+          },
+          {
+            "order": 2,
+            "question": "パン屋喜十郎の看板商品を使ったメニューも用意されている",
+            "answerIsTrue": true,
+            "explanation": "酒粕のバゲットとキッチンカー時代からのローストビーフを組み合わせたサンドウィッチがあります"
+          },
+          {
+            "order": 3,
+            "question": "ご飯だけでなく、勉強などにも使うことができる",
+            "answerIsTrue": true,
+            "explanation": "午前中は文化会館の利用者、お昼はランチ、夕方は学生の方というように時間によっていろんな世代が集まることができます"
+          }
+        ]
+      },
+      "recommendation": {
+        "categories": [
+          "写真",
+          "グルメ",
+          "街歩き"
+        ],
+        "people": [
+          "カップル",
+          "家族",
+          "友達"
+        ],
+        "times": [
+          "短時間",
+          "半日"
+        ],
+        "scores": {
+          "歴史": 0,
+          "自然": 0,
+          "写真": 1.5,
+          "グルメ": 4,
+          "芸術": 0,
+          "街歩き": 3
+        },
+        "access": "新発田駅から徒歩または公共交通機関でアクセスできます。",
+        "description": "「パン屋喜十郎」が運営するカフェでおいしい料理を楽しむことができます。",
+        "displayName": "kiju cafe"
+      },
+      "ar": null,
+      "mapName": "kiju cafe"
     }
   ],
   "testData": {

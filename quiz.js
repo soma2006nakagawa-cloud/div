@@ -1,7 +1,7 @@
 // ランドマーク到達時にゲットするポイント
 const landmarkPoints = window.ShibakoreData.landmarkPoints();
 
-// ランドマークごとのクイズ(17か所×3問)
+// ランドマークごとのクイズ（28か所×3問）
 const quizData = window.ShibakoreData.quizData();
 
 // URLからランドマーク名を取得
@@ -99,7 +99,8 @@ function startQuiz() {
         index++;
 
         if (index < quizzes.length) {
-            setTimeout(showQuiz, 1000);
+            // 解説を読めるように、次の問題までは少し長めに表示する
+            setTimeout(showQuiz, 2500);
         } else {
             setTimeout(showScore, 1500);
         }
@@ -155,3 +156,4 @@ function startQuiz() {
     `;
     }
 }
+

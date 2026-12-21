@@ -65,7 +65,7 @@
   function mapSpots() {
     return data.spots.map(spot => ({
       id: spot.id,
-      name: spot.name,
+      name: spot.mapName || spot.name,
       lat: spot.lat,
       lng: spot.lng,
       category: spot.mapCategory || "観光",
@@ -76,7 +76,7 @@
 
   function gameSpots(rarity) {
     return data.spots
-      .filter(spot => spot.quiz && spot.quiz.rarity === rarity)
+      .filter(spot => spot.quiz && spot.quiz.enabled !== false && spot.quiz.rarity === rarity)
       .map(spot => ({
         id: spot.id,
         name: spot.quiz.name || spot.name,
@@ -90,7 +90,7 @@
 
   function quizData() {
     const result = {};
-    data.spots.filter(spot => spot.quiz).forEach(spot => {
+    data.spots.filter(spot => spot.quiz && spot.quiz.enabled !== false).forEach(spot => {
       result[spot.quiz.name || spot.name] = (spot.quiz.questions || []).map(question => ({
         q: question.question,
         a: Boolean(question.answerIsTrue),
@@ -110,7 +110,7 @@
 
   function landmarkPoints() {
     const result = {};
-    data.spots.filter(spot => spot.quiz).forEach(spot => {
+    data.spots.filter(spot => spot.quiz && spot.quiz.enabled !== false).forEach(spot => {
       result[spot.quiz.name || spot.name] = Number(spot.quiz.points) || 0;
     });
     const test = data.testData && data.testData.quizSpot;
@@ -120,7 +120,7 @@
 
   function quizSpotNames(rarity) {
     return data.spots
-      .filter(spot => spot.quiz && spot.quiz.rarity === rarity)
+      .filter(spot => spot.quiz && spot.quiz.enabled !== false && spot.quiz.rarity === rarity)
       .map(spot => spot.quiz.name || spot.name);
   }
 
@@ -179,3 +179,4 @@
     detail: {schemaVersion: data.schemaVersion || 0}
   }));
 }());
+

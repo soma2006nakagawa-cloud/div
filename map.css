@@ -234,9 +234,9 @@ header h1 {
 .popup-button:active {
     transform: scale(0.98);
 }
+#layerButton,
 #compassButton{
     position:absolute;
-    right:75px;
     bottom:25px;
     width:50px;
     height:50px;
@@ -247,6 +247,13 @@ header h1 {
     font-size:24px;
     box-shadow:
         0 3px 10px rgba(0,0,0,.3);
+}
+#layerButton {
+    right: 135px;
+    cursor: pointer;
+}
+#compassButton {
+    right: 75px;
 }
 #locationButton {
     position: absolute;
@@ -269,9 +276,13 @@ header h1 {
     transition:
         all 0.2s ease;
 }
+#layerButton:hover,
+#compassButton:hover,
 #locationButton:hover {
     transform: scale(1.05);
 }
+#layerButton:active,
+#compassButton:active,
 #locationButton:active {
     transform: scale(0.92);
 }
@@ -455,6 +466,7 @@ body.shibakore-page {
 }
 
 .map-stage #locationButton,
+.map-stage #layerButton,
 .map-stage #compassButton {
     position: absolute;
     bottom: 18px;
@@ -467,11 +479,16 @@ body.shibakore-page {
     right: 15px;
 }
 
+.map-stage #layerButton {
+    right: 135px;
+}
+
 .map-stage #compassButton {
     right: 75px;
     cursor: pointer;
 }
 
+#layerButton[aria-pressed="true"],
 #compassButton[aria-pressed="true"] {
     background: #eaf6e6;
     box-shadow: 0 0 0 3px rgba(79,159,56,.2), 0 3px 10px rgba(0,0,0,.25);
@@ -491,6 +508,7 @@ body.shibakore-page {
     }
 
     .map-stage #locationButton,
+    .map-stage #layerButton,
     .map-stage #compassButton {
         bottom: 14px;
     }
@@ -513,3 +531,4 @@ body.shibakore-page {
         padding-top: 8px;
     }
 }
+
