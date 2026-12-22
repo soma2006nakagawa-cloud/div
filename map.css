@@ -427,6 +427,7 @@ body.shibakore-page {
     flex-direction: column;
     gap: 10px;
     height: calc(100vh - 126px - 72px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 126px - 72px - env(safe-area-inset-bottom));
     min-height: 0;
     padding: 12px 14px 14px;
 }
@@ -505,6 +506,7 @@ body.shibakore-page {
 @media screen and (max-width: 768px) {
     .shibakore-page main.map-page {
         height: calc(100vh - 126px - 72px - env(safe-area-inset-bottom));
+        height: calc(100dvh - 126px - 72px - env(safe-area-inset-bottom));
     }
 
     .map-stage #locationButton,
@@ -528,6 +530,7 @@ body.shibakore-page {
 
     .shibakore-page main.map-page {
         height: calc(100vh - 108px - 72px - env(safe-area-inset-bottom));
+        height: calc(100dvh - 108px - 72px - env(safe-area-inset-bottom));
         padding-top: 8px;
     }
 }
