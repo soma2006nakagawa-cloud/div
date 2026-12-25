@@ -73,11 +73,16 @@ function toPublicUser(user){
   };
 }
 
+function safeProgressScore(value){
+  const n=Number(value);
+  return Number.isSafeInteger(n)&&n>=0&&n<=10000000?n:0;
+}
+
 function readProgress(){
   const progress={};
   PROGRESS_KEYS.forEach(key=>{
     const value=localStorage.getItem(key);
-    if(value!==null)progress[key]=value;
+    if(value!==null)progress[key]=key==="totalScore"?String(safeProgressScore(value)):value;
   });
   return progress;
 }
@@ -155,8 +160,8 @@ function progressFromDailyMissions(value){
 
 function mergeProgress(cloud,local){
   const merged={};
-  const cloudScore=Number(cloud.totalScore)||0;
-  const localScore=Number(local.totalScore)||0;
+  const cloudScore=safeProgressScore(cloud.totalScore);
+  const localScore=safeProgressScore(local.totalScore);
   if(cloud.totalScore!==undefined||local.totalScore!==undefined){
     merged.totalScore=String(Math.max(cloudScore,localScore));
   }
@@ -240,7 +245,7 @@ function publicStats(progress){
     return Array.isArray(value)?value.length:0;
   };
   const objectLength=key=>Object.keys(normalizeObject(parseJson(progress[key],{}))).length;
-  const score=Number(progress.totalScore)||0;
+  const score=safeProgressScore(progress.totalScore);
   const levels=(window.ShibakoreData?.titles?.()||[])
     .slice()
     .sort((first,second)=>second.points-first.points);
@@ -402,6 +407,7 @@ const api={
   signInGuest,
   signOut:signOutUser,
   syncNow:pushProgress,
+  retrySync:()=>auth.currentUser?synchronizeUser(auth.currentUser):Promise.resolve(false),
   updateProfileSettings,
   getProfileSettings:()=>({
     nickname:localStorage.getItem("profileNickname")||auth.currentUser?.displayName||"",
@@ -425,4 +431,3 @@ onIdTokenChanged(auth,async user=>{
 
 export {app,auth,db,firebaseConfig,readProgress,publicStats};
 export default api;
-

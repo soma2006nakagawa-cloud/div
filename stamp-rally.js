@@ -23,8 +23,8 @@ function getStamps(){
 }
 
 function addPoints(amount){
-  const current=Number(localStorage.getItem("totalScore"))||0;
-  localStorage.setItem("totalScore",String(current+amount));
+  const current=window.ShibakoreRelease.safeScore(localStorage.getItem("totalScore"));
+  localStorage.setItem("totalScore",String(Math.min(10000000,current+amount)));
 }
 
 function awardStamp(spot){
@@ -67,7 +67,8 @@ function render(){
   }).join("");
 }
 
-function updateLocation(position){
+async function updateLocation(position){
+  const apply=()=>{
   const lat=position.coords.latitude,lng=position.coords.longitude;
   let nearest=null,nearestDistance=Infinity,newSpot=null;
   spots.forEach(spot=>{
@@ -81,6 +82,8 @@ function updateLocation(position){
   status.textContent=newSpot
     ?`🎉 ${newSpot.name}のスタンプを獲得！ +${STAMP_POINT}ポイント`
     :nearest?`最寄り：${nearest.name}（約${Math.round(nearestDistance)}m）`:`現在地を確認しました。`;
+  };
+  if(navigator.locks?.request)await navigator.locks.request("shibakore-points",apply);else apply();
 }
 
 function locationError(error){
@@ -90,8 +93,15 @@ function locationError(error){
 }
 
 render();
+let stampWatchId=null;
+function retryStampLocation(){
 if(navigator.geolocation){
-  navigator.geolocation.watchPosition(updateLocation,locationError,{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+  if(stampWatchId!==null)navigator.geolocation.clearWatch(stampWatchId);
+  document.getElementById("status").textContent="現在地を取得しています...";
+  stampWatchId=navigator.geolocation.watchPosition(updateLocation,locationError,{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
 }else{
   locationError({message:"この端末は位置情報に対応していません"});
 }
+}
+document.getElementById("skStampRetry").addEventListener("click",retryStampLocation);
+retryStampLocation();

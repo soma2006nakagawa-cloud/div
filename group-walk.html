@@ -8,6 +8,11 @@
   <link rel="stylesheet" href="app-ui.css">
   <link rel="stylesheet" href="features.css">
   <link rel="stylesheet" href="group-walk.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body class="shibakore-page group-walk-page">
   <header class="page-header group-walk-header">
@@ -91,7 +96,7 @@
 
         <div class="feature-panel walk-location-card">
           <div class="walk-location-icon">📍</div>
-          <div><h2>現在地からチェックイン</h2><p id="locationStatus">現在地を確認しています...</p></div>
+          <div><h2>現在地からチェックイン</h2><p id="locationStatus" aria-live="polite">現在地を確認しています...</p><button id="skGroupRetry" class="sk-action" type="button">現在地を再取得</button></div>
         </div>
 
         <div class="feature-panel">
@@ -120,7 +125,7 @@
   </main>
 
   <script src="data-loader.js"></script>
-  <script type="module" src="group-walk.js"></script>
+  <script type="module" src="group-walk.js?v=1.0.0"></script>
   <script src="app-ui.js"></script>
 </body>
 </html>

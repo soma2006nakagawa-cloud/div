@@ -32,7 +32,7 @@ function render(){
   document.getElementById("managedNext").hidden=true;
 }
 
-document.getElementById("managedAnswers").addEventListener("click",event=>{
+document.getElementById("managedAnswers").addEventListener("click",async event=>{
   const button=event.target.closest("[data-choice]");
   if(!button||answered)return;
   answered=true;
@@ -46,17 +46,20 @@ document.getElementById("managedAnswers").addEventListener("click",event=>{
   });
   if(selected===Number(question.answerIndex)){
     score+=1;
+    const award=()=>{
     const awarded=awardedQuestions();
     if(!awarded.includes(question.id)){
       awarded.push(question.id);
       localStorage.setItem(AWARDED_KEY,JSON.stringify(awarded));
-      const total=Number(localStorage.getItem("totalScore"))||0;
-      localStorage.setItem("totalScore",String(total+20));
+      const total=window.ShibakoreRelease.safeScore(localStorage.getItem("totalScore"));
+      localStorage.setItem("totalScore",String(Math.min(10000000,total+20)));
       window.dispatchEvent(new Event("shibakore-progress-changed"));
       document.getElementById("managedResult").textContent="正解！ 20ポイント獲得しました。";
     }else{
       document.getElementById("managedResult").textContent="正解！ この問題のポイントは受取済みです。";
     }
+    };
+    if(navigator.locks?.request)await navigator.locks.request("shibakore-points",award);else award();
   }else document.getElementById("managedResult").textContent=`不正解。正解は「${question.choices[question.answerIndex]}」です。`;
   document.getElementById("managedNext").hidden=false;
 });

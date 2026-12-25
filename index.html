@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#4f9f38">
   <title>しばコレ</title>
   <link rel="stylesheet" href="home.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body>
 <section id="welcomeLogin" class="welcome-login" role="dialog" aria-modal="true" aria-labelledby="welcomeLoginTitle">
@@ -24,6 +29,7 @@
       <button id="welcomeGuestButton" class="welcome-guest-button" type="button">ゲストで始める</button>
       <small>ゲストでも遊べます。あとからマイページでGoogleアカウントと連携できます。</small>
     </div>
+    <a class="sk-policy-link" href="privacy.html">プライバシーポリシー</a>
     <p id="welcomeLoginMessage" class="welcome-login-message" role="alert"></p>
   </div>
 </section>
@@ -51,6 +57,7 @@
       <a href="community.html"><i>👥</i><div><b>コミュニティ</b><small>ランキングやフレンド</small></div><strong>›</strong></a>
       <a href="settings.html"><i>⚙️</i><div><b>設定</b><small>アプリの設定を確認</small></div><strong>›</strong></a>
     </nav>
+    <button type="button" class="sk-action sk-guide-open" id="homeGuideButton">📖 使い方ガイド</button>
     <p class="drawer-note">新発田を歩いて、まちの魅力を集めよう。</p>
   </aside>
 
@@ -120,6 +127,6 @@
 <script src="data-loader.js"></script>
 <script type="module" src="welcome-login.js"></script>
 <script type="module" src="home-presence.js"></script>
-<script src="home.js"></script>
+<script src="home.js?v=1.0.0"></script>
 </body>
 </html>

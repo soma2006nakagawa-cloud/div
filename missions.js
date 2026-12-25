@@ -15,15 +15,18 @@ function render(){
   document.getElementById("missionScore").textContent=`${(Number(localStorage.getItem("totalScore"))||0).toLocaleString()} pt`;
 }
 
-missionList.addEventListener("click",event=>{
+missionList.addEventListener("click",async event=>{
   const button=event.target.closest("[data-claim]");
-  if(!button)return;
-  const result=window.ShibakoreUser.claimMission(button.dataset.claim);
+  if(!button||button.disabled)return;
+  button.disabled=true;
+  const claim=()=>window.ShibakoreUser.claimMission(button.dataset.claim);
+  const result=navigator.locks?.request?await navigator.locks.request("shibakore-points",claim):claim();
   if(result.ok){
     message.textContent=`「${result.mission.name}」の${result.mission.reward}ポイントを受け取りました！`;
     message.className="feature-message success";
     render();
-  }
+  }else{render();}
 });
 window.addEventListener("shibakore-data-synced",render);
 render();
+

@@ -166,10 +166,15 @@ let arrivalSpots = readStoredArray("arrivalSpots");
 
 
 // ====== 現在地取得 ======
+let quizWatchId=null;
+function requestQuizLocation(){
 if (navigator.geolocation) {
-navigator.geolocation.watchPosition(
+if(quizWatchId!==null) navigator.geolocation.clearWatch(quizWatchId);
+document.getElementById("coords").textContent="現在地を取得中...";
+quizWatchId=navigator.geolocation.watchPosition(
     position => {
 
+        answeredSpots=readStoredArray("answeredSpots");
         const userLat = position.coords.latitude;
         const userLng = position.coords.longitude;
 
@@ -328,7 +333,7 @@ navigator.geolocation.watchPosition(
         );
         const message = error.code === 1
             ? "位置情報の利用が許可されていません。端末の設定を確認してください。"
-            : "現在地を取得できませんでした。電波の良い場所で再読み込みしてください。";
+            : "現在地を取得できませんでした。電波の良い場所で再取得してください。";
         document.getElementById("coords").textContent = message;
         document.getElementById("result").textContent = message;
     },
@@ -345,6 +350,9 @@ navigator.geolocation.watchPosition(
         "位置情報に対応した端末で開いてください。";
 }
 
+}
+document.getElementById("skGameRetry").addEventListener("click",requestQuizLocation);
+requestQuizLocation();
 
 // 合計得点を表示
 
@@ -407,4 +415,3 @@ function resetGame() {
     // ページを再読み込み
     location.reload();
 }
-

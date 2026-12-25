@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="evacuation.css">
 <link rel="stylesheet" href="app-ui.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body class="shibakore-page">
 <header class="page-header evac-header">
@@ -16,6 +21,7 @@
 <p>現在地から一番近い避難所を表示します</p>
 </header>
 <main class="container evacuation-page">
+<p class="sk-notice">開設状況は更新時点の情報です。災害時は自治体の最新情報・避難指示を優先してください。</p>
 <a class="menu-card red" href="ar.html">
 
     <div class="icon">
@@ -32,13 +38,13 @@
     </div>
 
 </a>
-<section class="card"><h2 id="nearestTitle">最寄りの登録避難所</h2><div id="nearestInfo">避難所の開設状況を取得しています...</div></section>
+<section class="card"><h2 id="nearestTitle">最寄りの登録避難所</h2><div id="nearestInfo" aria-live="polite">避難所の開設状況を取得しています...</div><button id="skEvacRetry" class="sk-action" type="button">現在地を再取得</button></section>
 <section class="card"><h2>近い避難所 TOP5</h2><ul id="top5"></ul></section>
 <section class="card"><h2>地図</h2><div id="map"></div></section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data-loader.js"></script>
-<script type="module" src="evacuation.js"></script>
+<script type="module" src="evacuation.js?v=1.0.0"></script>
 <script src="app-ui.js"></script>
 </body>
 </html>

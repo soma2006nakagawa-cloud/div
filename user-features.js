@@ -116,11 +116,12 @@
     const progress=missionProgress();
     progress.claimed.push(mission.id);
     localStorage.setItem(MISSIONS_KEY,JSON.stringify(progress));
-    const score=Number(localStorage.getItem("totalScore"))||0;
-    localStorage.setItem("totalScore",String(score+mission.reward));
+    const rawScore=Number(localStorage.getItem("totalScore"));
+    const score=Number.isSafeInteger(rawScore)&&rawScore>=0&&rawScore<=10000000?rawScore:0;
+    localStorage.setItem("totalScore",String(Math.min(10000000,score+mission.reward)));
     window.dispatchEvent(new Event("shibakore-progress-changed"));
     window.dispatchEvent(new CustomEvent("shibakore-mission-claimed",{detail:{mission}}));
-    return {ok:true,mission,totalScore:score+mission.reward};
+    return {ok:true,mission,totalScore:Math.min(10000000,score+mission.reward)};
   }
 
   function spotById(id){return (window.COLLECTION_SPOTS||[]).find(spot=>spot.id===id)||null}
@@ -138,3 +139,4 @@
     spotById
   };
 })();
+

@@ -46,7 +46,7 @@ const points=Number(localStorage.getItem("totalScore"))||0;
 const collection=readArray("unlockedCollection").length;
 const quizzes=readArray("answeredSpots").length;
 const stamps=stampCount();
-let current=levels[0],next=null;
+let current=levels[0]||{name:"新発田ビギナー",points:0},next=null;
 levels.forEach(level=>{if(points>=level.points)current=level;else if(!next)next=level});
 const progress=next?Math.max(0,Math.min(100,(points-current.points)/(next.points-current.points)*100)):100;
 

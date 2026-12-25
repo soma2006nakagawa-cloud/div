@@ -8,6 +8,11 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="app-ui.css">
     <link rel="stylesheet" href="game.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body class="shibakore-page">
     <header class="page-header">
@@ -21,6 +26,7 @@
         <div id="totalScore">現在の得点：0点</div>
         <div id="map" role="application" aria-label="ランドマーククイズマップ"></div>
         <div id="coords" aria-live="polite">現在地を取得中...</div>
+        <button id="skGameRetry" type="button" class="sk-action">現在地を再取得</button>
         <div id="result" aria-live="polite">現在地を取得中...</div>
         <div class="game-links">
             <a class="achievement-link" href="achievements.html">🏆 実績・称号を見る</a>
@@ -35,9 +41,9 @@
 <script src="data-loader.js"></script>
 <script type="module" src="firebase-service.js"></script>
     <script src="collection-data.js"></script>
-    <script src="user-features.js"></script>
+    <script src="user-features.js?v=1.0.0"></script>
     <script src="collection-tracker.js"></script>
-    <script src="game.js"></script>
+    <script src="game.js?v=1.0.0"></script>
     <script src="app-ui.js"></script>
 </body>
 </html>

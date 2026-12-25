@@ -6,6 +6,11 @@
   <title>設定 | しばコレ</title>
   <link rel="stylesheet" href="app-ui.css">
   <link rel="stylesheet" href="settings.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body class="shibakore-page">
   <header class="page-header">
@@ -40,9 +45,20 @@
       <button id="resetButton" class="danger-action" type="button">すべての進捗を削除</button>
     </section>
 
+    <section class="settings-card">
+      <div class="settings-heading"><span>🌙</span><div><h2>表示設定</h2><p>端末に合わせて画面の色を変更できます。</p></div></div>
+      <label for="skTheme">画面テーマ</label>
+      <select id="skTheme" class="sk-select"><option value="system">端末の設定に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select>
+      <button class="sk-action sk-guide-open" type="button">使い方ガイド</button>
+      <button id="skInstall" class="sk-action" type="button">ホーム画面に追加</button>
+      <p id="skInstallHelp" class="settings-note" aria-live="polite">ブラウザのメニューからも追加できます。</p>
+    </section>
     <section class="settings-card about-card">
       <h2>アプリについて</h2>
       <p>しばコレは、新発田の観光スポットをAR・地図・クイズ・スタンプラリーで楽しむ街歩きWebアプリです。</p>
+      <p class="sk-version">バージョン 1.0.0</p>
+      <a href="changelog.html">更新履歴</a>
+      <a href="privacy.html">プライバシーポリシー</a>
       <a href="profile.html">👤 マイページを確認</a>
       <a href="admin.html">🛠️ 管理ページを開く</a>
     </section>
@@ -50,7 +66,7 @@
   </main>
   <script src="data-loader.js"></script>
   <script type="module" src="firebase-service.js"></script>
-  <script src="settings.js"></script>
+  <script src="settings.js?v=1.0.0"></script>
   <script src="app-ui.js"></script>
 </body>
 </html>

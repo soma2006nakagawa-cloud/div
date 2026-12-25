@@ -64,9 +64,20 @@ function exportProgress(){
 
 async function importProgress(file){
   try{
+    if(file.size>2*1024*1024)throw new Error("バックアップファイルが大きすぎます。");
     const payload=JSON.parse(await file.text());
     if(payload.app!=="shibakore"||!payload.data||typeof payload.data!=="object"){
       throw new Error("しばコレのバックアップファイルではありません。");
+    }
+    if(payload.version!==1||Array.isArray(payload.data))throw new Error("対応していないバックアップ形式です。");
+    if(payload.data.totalScore!=null){
+      const n=Number(payload.data.totalScore);
+      if(typeof payload.data.totalScore!=="string"||!/^\d+$/.test(payload.data.totalScore)||!Number.isSafeInteger(n)||n<0||n>10000000)throw new Error("ポイントの値が不正です。");
+    }
+    for(const key of ["answeredSpots","arrivalSpots","unlockedCollection","answeredManagedQuizzes","favoriteSpots"]){
+      if(payload.data[key]==null)continue;
+      const values=JSON.parse(payload.data[key]);
+      if(!Array.isArray(values)||values.some(v=>typeof v!=="string"))throw new Error("進捗データの形式が不正です。");
     }
     if(!window.confirm("現在の進捗をバックアップの内容で上書きしますか？"))return;
     STORAGE_KEYS.forEach(key=>{

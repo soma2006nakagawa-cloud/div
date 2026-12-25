@@ -25,7 +25,33 @@ if (answeredSpots.includes(spotName)) {
     document.getElementById("scoreText").textContent =
         `${spotName}のクイズはすでに回答済みです。`;
 } else {
-    startQuiz();
+    const spot=[...window.ShibakoreData.gameSpots("normal"), ...window.ShibakoreData.gameSpots("rare"), window.ShibakoreData.gameTestSpot()].filter(Boolean).find(item=>item.name===spotName);
+    if(!spot){startQuiz();}
+    else{
+        const box=document.getElementById("quizBox");
+        const buttons=document.querySelector(".buttons");
+        const retry=document.getElementById("skQuizRetry");
+        const distance=(lat,lng)=>{
+            const rad=n=>n*Math.PI/180;
+            const a=Math.sin(rad(lat-spot.lat)/2)**2+Math.cos(rad(lat))*Math.cos(rad(spot.lat))*Math.sin(rad(lng-spot.lng)/2)**2;
+            return 6371000*2*Math.asin(Math.sqrt(Math.min(1,a)));
+        };
+        function requestAccess(){
+            buttons.hidden=true;retry.hidden=true;
+            box.textContent="現在地を確認しています…";
+            const fail=message=>{box.textContent=message;retry.hidden=false;};
+            if(window.ShibakoreRelease.safeScore(localStorage.getItem("totalScore"))<(Number(spot.unlockPoint)||0)){fail("このクイズはまだ解放されていません。");return;}
+            if(!navigator.geolocation){fail("位置情報を利用できません。");return;}
+            navigator.geolocation.getCurrentPosition(position=>{
+                if(distance(position.coords.latitude,position.coords.longitude)<=Number(spot.radius)){
+                    buttons.hidden=false;retry.hidden=true;startQuiz();
+                }else fail("クイズの範囲外です。スポットに近づいて再取得してください。");
+            },()=>fail("現在地を取得できません。許可を確認して再取得してください。"),{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+        }
+        retry.addEventListener("click",requestAccess);
+        document.getElementById("title").textContent=spotName+" クイズ";
+        requestAccess();
+    }
 }
 
 // クイズ
@@ -37,7 +63,7 @@ function startQuiz() {
     const quizzes = quizData[spotName];
 
     // クイズが存在しない場合
-    if (!quizzes) {
+    if (!Array.isArray(quizzes) || !quizzes.length) {
         document.getElementById("quizBox").textContent =
             "この地点のクイズはありません。";
         document.querySelector(".buttons").hidden = true;
@@ -59,6 +85,9 @@ function startQuiz() {
 
     // 問題表示
     function showQuiz() {
+        const progress=document.getElementById("quizProgress");
+        progress.hidden=false;
+        progress.textContent=`第 ${index+1} 問 / ${quizzes.length} 問`;
         acceptingAnswer = true;
         answerButtons.forEach(button=>button.disabled=false);
         document.getElementById("result").textContent = "";
@@ -107,7 +136,17 @@ function startQuiz() {
     };
 
     // スコア表示
-    function showScore() {
+    async function showScore() {
+        const finish=()=>{
+        let latest=[];
+        try{const value=JSON.parse(localStorage.getItem("answeredSpots"));if(Array.isArray(value))latest=value;}catch{}
+        if(latest.includes(spotName)){
+            document.querySelector(".quiz-container").style.display="none";
+            document.getElementById("scoreScreen").classList.remove("hidden");
+            document.getElementById("scoreText").textContent="この地点のポイントは受取済みです。";
+            return;
+        }
+        answeredSpots=latest;
       //クイズの得点
         const quizScore = score * POINT;
       //ランドマーク到達時の得点
@@ -117,11 +156,11 @@ function startQuiz() {
         const earnedScore=quizScore + landmarkPoint;
 
         // 合計得点を取得
-        let totalScore =
-            Number(localStorage.getItem("totalScore")) || 0;
+        let totalScore = window.ShibakoreRelease.safeScore(localStorage.getItem("totalScore"));
 
         // 今回の得点を加算
-        totalScore += earnedScore;
+        const creditedScore=Math.min(10000000-totalScore,earnedScore);
+        totalScore += creditedScore;
 
         // localStorageに保存
         localStorage.setItem(
@@ -152,8 +191,10 @@ function startQuiz() {
         ${quizzes.length}問中 ${score}問正解<br>
         クイズ得点：${quizScore}点<br>
         ランドマークボーナス：${landmarkPoint}点<br>
-        <strong>今回の獲得得点：${earnedScore}点</strong>
+        <strong>今回の獲得得点：${creditedScore}点</strong>
     `;
+        };
+        if(navigator.locks?.request) await navigator.locks.request("shibakore-points",finish);
+        else finish();
     }
 }
-

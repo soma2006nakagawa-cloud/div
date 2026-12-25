@@ -135,21 +135,29 @@ function findNearest(){
 }
 
 function getLocation(){
+  if(!shelters.length){nearestInfo.textContent="避難所データがありません。";return;}
+  const retry=document.getElementById("skEvacRetry");
+  retry.disabled=true;
+  nearestInfo.textContent="現在地を取得しています...";
   if(!navigator.geolocation){
     nearestInfo.innerHTML='<p class="error">位置情報に対応していません。地図から避難所を確認してください。</p>';
+    retry.disabled=false;
     showShelterOverview();
     return;
   }
   navigator.geolocation.getCurrentPosition(position=>{
+    retry.disabled=false;
     currentLat=position.coords.latitude;
     currentLng=position.coords.longitude;
     findNearest();
   },()=>{
-    nearestInfo.innerHTML='<p class="error">位置情報を取得できません。許可後に再読み込みしてください。地図から避難所を確認できます。</p>';
+    retry.disabled=false;
+    nearestInfo.innerHTML='<p class="error">位置情報を取得できません。許可後に再取得してください。地図から避難所を確認できます。</p>';
     showShelterOverview();
   },{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 }
 
+document.getElementById("skEvacRetry").addEventListener("click",getLocation);
 if(shelters.length){
   getLocation();
 }else{

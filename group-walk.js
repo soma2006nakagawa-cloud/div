@@ -17,7 +17,7 @@ let checkinUnsubscribe=null;
 let subscribedWalkId=null;
 let setupOpen=false;
 let selectionKey="";
-let locationWatchStarted=false;
+let locationWatchId=null;
 const achievementAttempts=new Set();
 
 function setMessage(id,text,type=""){
@@ -251,21 +251,25 @@ function setAllSpotChecks(mode){
   inputs.forEach((input,index)=>{input.checked=mode==="recommended"?index<5:mode==="all"});
 }
 
-function startLocationWatch(){
-  if(locationWatchStarted)return;
-  locationWatchStarted=true;
+function startLocationWatch(retry=false){
+  if(locationWatchId!==null&&!retry)return;
+  if(locationWatchId!==null){navigator.geolocation.clearWatch(locationWatchId);locationWatchId=null;}
+  currentPosition=null;locationError="";renderWalkProgress();
   if(!navigator.geolocation){locationError="この端末は位置情報に対応していません。";renderWalkProgress();return}
-  navigator.geolocation.watchPosition(position=>{
+  locationWatchId=navigator.geolocation.watchPosition(position=>{
     currentPosition={lat:position.coords.latitude,lng:position.coords.longitude,accuracy:position.coords.accuracy};
     locationError="";
     renderWalkProgress();
   },error=>{
+    currentPosition=null;
     locationError=error.code===1
       ?"位置情報が許可されていません。ブラウザの設定から許可してください。"
       :"現在地を取得できません。屋外で通信状態を確認してください。";
     renderWalkProgress();
   },{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
 }
+
+element("skGroupRetry").addEventListener("click",()=>startLocationWatch(true));
 
 element("createGroupForm").addEventListener("submit",async event=>{
   event.preventDefault();

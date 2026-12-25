@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="ar-evacuation.css">
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar-nft.js"></script>
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body>
 <a-scene
@@ -29,6 +34,7 @@
     </div>
     <span id="gpsBadge" class="gps-badge is-waiting">GPS待機中</span>
   </div>
+  <button class="sk-action" type="button" onclick="location.reload()">GPS・ARを再起動</button>
   <p id="arStatus" class="ar-status" role="status" aria-live="polite">現在地を取得しています…</p>
   <div id="nearestCard" class="nearest-card" hidden>
     <strong id="nearestName"></strong>

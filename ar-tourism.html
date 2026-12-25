@@ -13,10 +13,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #back button{padding:11px 15px;border:0;border-radius:10px;background:#1976d2;color:#fff;font-size:14px;font-weight:bold}
 </style>
 <link rel="stylesheet" href="ar-ui.css">
+    <link rel="manifest" href="manifest.webmanifest?v=1">
+    <link rel="icon" href="app-icon-192.png">
+    <link rel="apple-touch-icon" href="app-icon-192.png">
+    <link rel="stylesheet" href="release.css?v=1">
+    <script src="release.js?v=1"></script>
 </head>
 <body>
 <div id="debug">GPS監視を準備中...</div>
-<div id="back"><button type="button" onclick="location.href='index.html'">← ホーム</button></div>
+<div id="back"><button type="button" onclick="location.reload()">GPS・ARを再起動</button><button type="button" onclick="location.href='index.html'">← ホーム</button></div>
 
 <a-scene id="scene" vr-mode-ui="enabled:false" embedded renderer="antialias:true;colorManagement:true;logarithmicDepthBuffer:true">
   <a-camera id="ar-camera" gps-camera rotation-reader></a-camera>
@@ -24,7 +29,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 
 <script src="data-loader.js"></script>
 <script src="collection-data.js"></script>
-<script src="user-features.js"></script>
+<script src="user-features.js?v=1.0.0"></script>
 <script src="collection-tracker.js"></script>
 <script>
 const AR_CONFIG={

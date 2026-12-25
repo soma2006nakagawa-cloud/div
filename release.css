@@ -1,0 +1,36 @@
+.sk-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;margin:8px 0;padding:9px 15px;border:1px solid #b9d5b0;border-radius:12px;background:#eaf5e7;color:#2e7524;font:inherit;font-weight:800;text-align:center;cursor:pointer}
+.sk-action:disabled{opacity:.56;cursor:default}
+.sk-policy-link{display:block;margin:12px 0 0;color:#347b26;font-size:12px}
+.sk-select{display:block;width:100%;min-height:44px;margin:8px 0;padding:8px 10px;border:1px solid #bfd4ba;border-radius:10px;background:#fff;color:#243126;font:inherit}
+.sk-quiz-progress{margin:0 0 12px;font-size:14px;font-weight:800;color:var(--sk-muted,#68716a)}
+.sk-notice{padding:10px 12px;border:1px solid #ddcf9d;border-radius:12px;background:#fff8df;color:#624f24;font-size:13px;line-height:1.6}
+.sk-version{font-weight:800;margin:12px 0!important}
+.sk-guide{box-sizing:border-box;width:min(calc(100% - 28px),420px);max-height:calc(100% - 32px);overflow:auto;border:1px solid #dfe8da;border-radius:22px;padding:23px;text-align:center;background:#fff;color:#243126;box-shadow:0 20px 70px #0003;font-family:system-ui,sans-serif}
+.sk-guide::backdrop{background:#142219a6}
+.sk-guide h2{font-size:20px;margin:0 0 16px;color:#347b26}.sk-guide h3{font-size:22px;margin:10px 0}.sk-guide p{line-height:1.7;font-size:15px}.sk-guide-icon{display:grid;place-items:center;width:80px;height:80px;margin:0 auto;border-radius:24px;background:#eaf5e7;font-size:42px}.sk-guide-count{font-size:13px;color:#68716a}
+.sk-guide-actions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px}.sk-guide-actions button{min-height:44px;border:1px solid #dce7d8;border-radius:10px;background:#eff5ec;color:#347b26;font:inherit;font-weight:800;cursor:pointer}.sk-guide-actions button:last-child{background:#347b26;color:white}.sk-guide-actions button:disabled{opacity:.45}
+.sk-connection{box-sizing:border-box;position:fixed;z-index:5500;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 16px));display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #d8b34e;border-radius:12px;background:#fff8df;color:#594719;box-shadow:0 5px 20px #0002;font:700 12px/1.5 system-ui,sans-serif}.sk-connection[hidden],.sk-connection [hidden],.sk-quiz-progress[hidden]{display:none!important}.sk-connection button{flex:none;border:0;border-radius:8px;padding:8px;background:#715a21;color:#fff;font:inherit}
+.sk-info-card{padding:18px;margin:0 0 14px;background:#fff;border:1px solid var(--sk-line);border-radius:18px;box-shadow:var(--sk-shadow);line-height:1.75;overflow-wrap:anywhere}.sk-info-card h2{font-size:18px;margin:0 0 8px;color:var(--sk-green-dark)}.sk-info-card p{margin:0 0 10px;font-size:14px}.sk-info-card ul{padding-left:1.35em;font-size:14px}.sk-info-card a{color:var(--sk-green-dark)}
+html[data-theme="dark"]{color-scheme:dark;background:#151e19;--sk-ink:#edf4eb;--sk-muted:#b7c9b6;--sk-green:#81c875;--sk-green-dark:#a6db9b;--sk-line:#3a4c40;--sk-bg:#1d2921;--sk-shadow:0 8px 20px #0003}
+html[data-theme="dark"] body.shibakore-page,html[data-theme="dark"] body:has(.phone){background:#151e19;color:#edf4eb;--ink:#edf4eb;--muted:#b7c9b6;--line:#3a4c40;--surface:#24342a;--bg:#1d2921;--green-dark:#a6db9b;--shadow:0 8px 20px #0003}
+html[data-theme="dark"] :is(.phone,.app,.container,.header-menu,.app-header,.welcome-login,.welcome-login-card){background:#1d2921!important;color:#edf4eb!important}
+html[data-theme="dark"] .app-header::before{opacity:.12}
+html[data-theme="dark"] :is(.card,.feature-card,.quiz-container,#scoreScreen,.settings-card,.sk-info-card,.location-card,.nearby-card,.nearby-spot,.spot-card,.collection-card,.stamp-card,.achievement,.stat,.summary-card,.hero-card,.quick-links,.progress-panel,.next-title-panel,.next-card,.question,.feature-panel,.review-card,.ranking-row,.profile-card,.menu-card,.safety-card,.header-menu nav a,.drawer-note,.feature-section .section-icon,.menu-btn,.drawer-head button,.sk-guide,.feature-empty,.simple-page-card,.online-users){background:#24342a!important;border-color:#3a4c40!important;color:#edf4eb!important;box-shadow:0 8px 20px #0003}
+html[data-theme="dark"] :is(.bottom-nav,.sk-bottom-nav){background:#202e25!important;border-color:#3a4c40!important}
+html[data-theme="dark"] :is(.bottom-nav a,.sk-bottom-nav a){color:#b7c9b6}
+html[data-theme="dark"] :is(.bottom-nav a.active,.sk-bottom-nav a.active){color:#a6db9b}
+html[data-theme="dark"] :is(.feature-card,.settings-card,.welcome-login-card,.header-menu,.quiz-container,#scoreScreen,.nearby-card,.nearby-spot,.spot-card,.review-card,.ranking-row,.feature-panel,.sk-guide,.sk-info-card,.safety-card,.location-card) :is(p,small,label,.settings-note){color:#c3d0c2}
+html[data-theme="dark"] :is(.feature-card h3,.safety-card h3,.welcome-login h1,.sk-guide h2,.app-header .tagline,.drawer-logo,.welcome-login-description,.settings-heading h2){color:#b6dfa9!important}
+html[data-theme="dark"] :is(.data-summary div,.settings-heading>span,.sk-guide-icon,.welcome-login-visual,.feature-icon,.header-menu i,.menu-card .icon,.about-card a,.secondary-action,.sk-action,.sk-guide-actions button:not(:last-child),.sk-select,.menu-btn,#explanation,.nearby-note,.simple-home-link,#coords,#totalScore,.sk-notice){background:#304336!important;color:#dcefd7!important;border-color:#476149!important}
+html[data-theme="dark"] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#18251d;color:#edf4eb;border-color:#526956}
+html[data-theme="dark"] .sk-policy-link{color:#a6db9b}
+html[data-theme="dark"] :is(.welcome-google-button,.category-btn:not(.active),.feature-button.secondary){background:#304336!important;color:#edf4eb!important;border-color:#476149!important}
+html[data-theme="dark"] .sk-guide-actions button:last-child{background:#396a32;color:white}
+
+.sk-action[hidden]{display:none!important}
+
+html[data-theme="dark"] :is(.mission-card,.walk-location-card,.walk-spot-card,.group-card,.room-card,.profile-panel,.profile-summary,.profile-action,.nearby-item,.recommend-card,.spot-detail-card,.spot-detail-panel,.feature-section .feature-card,.feature-box,.feature-card,.feature-section .section-icon,.quiz-room-card,.feature-header,.feature-row,.feature-list-card,.feature-form,.feature-result,.card-section,.status,.stamp-summary,.score-card){background:#24342a!important;border-color:#3a4c40!important;color:#edf4eb!important}
+html[data-theme="dark"] :is(.mission-card,.walk-location-card,.walk-spot-card,.group-card,.room-card,.profile-panel,.profile-summary,.nearby-item,.recommend-card,.spot-detail-card,.feature-box,.feature-row,.stamp-summary) :is(p,small,span.label){color:#c3d0c2}
+
+.sk-info-page,.sk-info-page *,.sk-info-page *::before,.sk-info-page *::after{box-sizing:border-box}
+body.sk-info-page{margin:0}.sk-info-page .page-header{width:100%;max-width:460px;margin:0 auto}

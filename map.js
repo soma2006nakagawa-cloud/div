@@ -645,10 +645,7 @@ document
     "click",
     function() {
         // 現在地がすでに取得できている
-        if (currentPosition) {
-            map.setView([currentPosition.lat,currentPosition.lng],17);
-            return;
-        }
+        if (currentPosition) map.setView([currentPosition.lat,currentPosition.lng],17);
         // GPSが使えない
         if (!navigator.geolocation) {
             alert(
@@ -844,4 +841,3 @@ function handleOrientation(event){
              `rotate(0deg)`;
     }
 }
-
