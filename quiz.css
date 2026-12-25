@@ -1,142 +1,100 @@
-/* クイズ画面のcss */
-body {
-    font-family: Arial, sans-serif;
-    background-color: #dbe3ec;
-    text-align: center;
+/* ○×クイズ専用：共通UIに合わせたレスポンシブレイアウト */
+body.shibakore-page,
+body.shibakore-page *,
+body.shibakore-page *::before,
+body.shibakore-page *::after {
+    box-sizing: border-box;
 }
 
-.quiz-container {
-    background-color: #eeeeee;
-    width: 600px;
-    margin: 80px auto;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-
-/* タイトル */
-#title {
-    font-size: 50px;
-    margin-bottom: 20px;
-}
-
-/* 問題 */
-#quizBox {
-    font-size: 60px;
-    margin-bottom: 25px;
-}
-
-/* ボタン */
-.buttons {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-}
-
-button {
-    width: 100px;
-    height: 100px;
-    border: none;
-    border-radius: 6px;
-    font-size: 50px;
-    color: white;
-    cursor: pointer;
-}
-
-.btn-true {
-    background-color: #4CAF50;
-}
-
-.btn-false {
-    background-color: #f44336;
-}
-
-button:hover {
-    opacity: 0.8;
-}
-
-button:active {
-    transform: scale(0.9);
-}
-
-/* 結果 */
-#result {
-    margin-top: 20px;
-    font-size: 50px;
-}
-
-/* スコア画面 */
-.hidden {
-    display: none;
-}
-
-#scoreScreen {
-    margin-top: 50px;
-    font-size: 50px;
-}
-
-#explanation{
-    margin-top:10px;
-    padding:10px;
-    background:#f5f5f5;
-    border-radius:8px;
-    line-height:1.5;
-    font-size:50px
-}
-
-.scoreText{
-    font-size: 100px;
-}
-
-/* しばコレ共通UIへの組み込み */
 body.shibakore-page {
     min-height: 100vh;
     margin: 0;
-    background: linear-gradient(145deg,#eef4eb,#f7f5ed);
-    color: var(--sk-ink);
-    font-family: "Yu Gothic","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+    text-align: center;
+}
+
+/* ヘッダー・メイン・下部ナビの横幅を揃える */
+.shibakore-page .page-header,
+.shibakore-page main.quiz-page {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
 }
 
 .shibakore-page main.quiz-page {
-    padding: 17px 15px 30px;
+    padding: 16px clamp(12px, 4vw, 18px) 24px;
 }
 
-.shibakore-page .quiz-container {
+.shibakore-page .quiz-container,
+.shibakore-page #scoreScreen {
     width: 100%;
-    max-width: 600px;
+    max-width: 100%;
+    min-width: 0;
     margin: 0 auto;
-    padding: 25px 18px;
+    padding: clamp(16px, 4.5vw, 24px);
     border: 1px solid var(--sk-line);
     border-radius: 20px;
     background: #fff;
     box-shadow: var(--sk-shadow);
+    overflow-wrap: anywhere;
 }
 
 .shibakore-page .quiz-container #title {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     color: var(--sk-green-dark);
-    font-size: clamp(23px,6vw,30px);
-    line-height: 1.35;
+    font-size: clamp(20px, 5.6vw, 28px);
+    line-height: 1.4;
 }
 
 .shibakore-page .quiz-container #quizBox {
-    min-height: 128px;
-    margin-bottom: 23px;
-    font-size: clamp(21px,5.4vw,28px);
+    margin: 0 0 20px;
+    font-size: clamp(19px, 5.3vw, 25px);
     font-weight: 800;
     line-height: 1.65;
+    word-break: normal;
+    overflow-wrap: anywhere;
 }
 
 .shibakore-page .quiz-container .buttons {
-    gap: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 112px));
+    justify-content: center;
+    gap: clamp(12px, 4vw, 18px);
 }
 
-.shibakore-page .quiz-container button {
-    width: min(35vw,118px);
-    height: min(35vw,118px);
+.shibakore-page .quiz-container .buttons[hidden],
+.shibakore-page #scoreScreen.hidden,
+.shibakore-page .quiz-container #result:empty,
+.shibakore-page .quiz-container #explanation:empty {
+    display: none;
+}
+
+.shibakore-page .quiz-container .buttons button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
     border-radius: 22px;
-    font-size: clamp(48px,15vw,68px);
-    box-shadow: 0 9px 20px rgba(32,50,31,.16);
+    font: inherit;
+    font-size: clamp(46px, 14vw, 64px);
+    line-height: 1;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 9px 20px rgba(32, 50, 31, .16);
+}
+
+.shibakore-page .quiz-container .btn-true {
+    background: #4CAF50;
+}
+
+.shibakore-page .quiz-container .btn-false {
+    background: #f44336;
+}
+
+.shibakore-page .quiz-container button:active:not(:disabled) {
+    transform: scale(.96);
 }
 
 .shibakore-page .quiz-container button:disabled {
@@ -144,47 +102,51 @@ body.shibakore-page {
     opacity: .48;
 }
 
+.shibakore-page .quiz-container button:focus-visible,
+.shibakore-page #scoreScreen a:focus-visible {
+    outline: 3px solid var(--sk-green-dark);
+    outline-offset: 3px;
+}
+
 .shibakore-page .quiz-container #result {
-    min-height: 39px;
-    margin: 20px 0 0;
+    margin: 16px 0 0;
     color: var(--sk-green-dark);
-    font-size: clamp(23px,6vw,31px);
+    font-size: clamp(22px, 6vw, 28px);
     font-weight: 900;
+    line-height: 1.4;
 }
 
 .shibakore-page .quiz-container #explanation {
-    min-height: 74px;
     margin: 10px 0 0;
-    padding: 13px;
+    padding: 12px;
     border-radius: 14px;
     background: #f3f6f1;
     color: #4e5a4f;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.7;
+    text-align: left;
 }
 
 .shibakore-page #scoreScreen {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 25px 18px;
-    border: 1px solid var(--sk-line);
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: var(--sk-shadow);
-    font-size: 20px;
+    font-size: 17px;
     line-height: 1.75;
 }
 
 .shibakore-page #scoreScreen h2 {
     margin: 0 0 12px;
     color: var(--sk-green-dark);
-    font-size: 28px;
+    font-size: clamp(23px, 6vw, 28px);
+}
+
+.shibakore-page #scoreText {
+    margin: 0;
 }
 
 .shibakore-page #scoreScreen a {
     display: inline-block;
+    max-width: 100%;
     min-height: 46px;
-    margin-top: 14px;
+    margin-top: 16px;
     padding: 12px 18px;
     border-radius: 14px;
     background: var(--sk-green);
@@ -192,10 +154,4 @@ body.shibakore-page {
     font-size: 16px;
     font-weight: 800;
     text-decoration: none;
-}
-
-@media (max-width: 420px) {
-    .shibakore-page .quiz-container {
-        padding: 22px 15px;
-    }
 }
